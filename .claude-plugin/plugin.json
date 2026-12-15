@@ -1,0 +1,7 @@
+{
+  "name": "repo-learning",
+  "version": "0.0.0",
+  "description": "Turns a code repo into an offline, interactive HTML onboarding course.",
+  "license": "GPL-3.0-only",
+  "repository": "https://github.com/spatel1795/repo-learning"
+}

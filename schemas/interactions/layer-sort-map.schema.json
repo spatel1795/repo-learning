@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/spatel1795/repo-learning/schemas/interactions/layer-sort-map.schema.json",
+  "title": "Layer sort + map",
+  "description": "Items the learner sorts into the layers from map.json. Every item's layer must exist there (enforced by check).",
+  "type": "object",
+  "required": ["items"],
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["label", "layer"],
+        "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "ref": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "layer": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "id": "checkout-flow",
+  "refs": {
+    "create-loan": {
+      "path": "app/routes/loans.py",
+      "lines": [14, 19],
+      "hash": "sha256:70d073c1e8b5faed26961a7ee217cdd52fb829f810f74e81466cfa1b15e040fc"
+    },
+    "error-to-409": {
+      "path": "app/routes/loans.py",
+      "lines": [18, 19],
+      "hash": "sha256:3ac1f6617f1265332e356179fc33e153d01a60b103ddc3da7ad8ca37968f0eba"
+    },
+    "close-loan": {
+      "path": "app/routes/loans.py",
+      "lines": [22, 27],
+      "hash": "sha256:931744b6af2c440f92b5158ac03d19886b66ea721445ffa6f9164295c75b53b3"
+    },
+    "checkout-guards": {
+      "path": "app/services/checkout.py",
+      "lines": [17, 26],
+      "hash": "sha256:9b363ec4b6a7cab7bc31f8b86204cc134af432592c60f772f38f11387bb46126"
+    },
+    "limits": {
+      "path": "app/services/checkout.py",
+      "lines": [9, 10],
+      "hash": "sha256:6ef2f63def839b0d7da8aa34e520e019908b2e82e1ec7337df9d8d784d70a3de"
+    },
+    "loan-created": {
+      "path": "app/services/checkout.py",
+      "lines": [28, 37],
+      "hash": "sha256:d38b38268de6771631c0689e2d5cfe3d600ab2e16d47d159a17fdcebd5251983"
+    },
+    "return-book": {
+      "path": "app/services/checkout.py",
+      "lines": [40, 49],
+      "hash": "sha256:07c5cd09b50d9af30e02eb0ffb7456d5279593ab7fecdfb55c5abbc502645a5f"
+    },
+    "active-loans": {
+      "path": "app/store/memory.py",
+      "lines": [21, 22],
+      "hash": "sha256:17cdd7bf34013e905ebb712d33cce1a765dbc5ea7f88e74276c6b16bc59fe66e"
+    },
+    "get-store": {
+      "path": "app/store/memory.py",
+      "lines": [38, 39],
+      "hash": "sha256:82f0df3a85ff25db677638f71b8766e10b84c151c3bbc861886b62610325a588"
+    }
+  },
+  "steps": [
+    {
+      "id": "sort-the-pieces",
+      "prompt": "Put each piece of the checkout in the layer that owns it.",
+      "interaction": {
+        "type": "layer-sort-map",
+        "data": {
+          "items": [
+            { "label": "create_loan: turns POST /loans into a service call", "ref": "create-loan", "layer": "routes" },
+            { "label": "checkout: decides whether the loan may happen", "ref": "checkout-guards", "layer": "services" },
+            { "label": "active_loans: finds a member's loans", "ref": "active-loans", "layer": "store" },
+            { "label": "HTTPException(status_code=409): reports a broken rule", "ref": "error-to-409", "layer": "routes" },
+            { "label": "MAX_ACTIVE_LOANS: the loan limit", "ref": "limits", "layer": "services" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "click-the-limit",
+      "prompt": "In [the guards](ref:checkout-guards), click the line that stops a member borrowing a fourth book.",
+      "evidence": {
+        "kind": "click-line",
+        "ref": "checkout-guards",
+        "line": 25,
+        "explanation": "Line 25 compares the member's active loans with MAX_ACTIVE_LOANS and raises a CheckoutError when they are at the limit."
+      }
+    },
+    {
+      "id": "hunt-the-bug",
+      "prompt": "Ada returned all three of her books yesterday. Today she tries to borrow another and gets a 409. Find the root cause.",
+      "interaction": {
+        "type": "bug-hunt",
+        "data": {
+          "symptom": "POST /loans answers 409 \"Members can have at most 3 books at once\" for a member whose loans are all returned.",
+          "candidates": [
+            {
+              "ref": "checkout-guards",
+              "line": 25,
+              "rootCause": false,
+              "why": "The comparison is right: three active loans should block a fourth. The count it receives is wrong."
+            },
+            {
+              "ref": "limits",
+              "line": 10,
+              "rootCause": false,
+              "why": "Three is the intended limit. Raising it would hide the bug, not fix it."
+            },
+            {
+              "ref": "return-book",
+              "line": 44,
+              "rootCause": false,
+              "why": "Returning a book does mark the loan as returned, so the data is correct."
+            },
+            {
+              "ref": "active-loans",
+              "line": 22,
+              "rootCause": true,
+              "why": "active_loans returns every loan for the member, including returned ones. It should also check `not loan.returned`."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "place-a-new-rule",
+      "prompt": "Product wants a new rule: members with an overdue loan cannot borrow. Where should the check go?",
+      "interaction": {
+        "type": "decision-cards",
+        "data": {
+          "scenario": "Add \"no borrowing while a loan is overdue\" to the checkout.",
+          "options": [
+            {
+              "label": "In create_loan, before calling checkout",
+              "best": false,
+              "why": "The route would start making library decisions, and any other caller of checkout would skip the rule."
+            },
+            {
+              "label": "In checkout, next to the other guards",
+              "best": true,
+              "why": "All borrowing rules stay together, and a failure becomes a CheckoutError the route already turns into a 409."
+            },
+            {
+              "label": "In MemoryStore.active_loans, by refusing to return loans",
+              "best": false,
+              "why": "The store should find data, not enforce policy. Every caller of active_loans would inherit a hidden rule."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "review-renewals",
+      "prompt": "A teammate opened a PR that adds loan renewals. Decide which review comments are real problems.",
+      "interaction": {
+        "type": "pr-review",
+        "data": {
+          "title": "Add POST /loans/{loan_id}/renew",
+          "description": "Lets a member keep a book two more weeks.",
+          "ref": "close-loan",
+          "patch": [
+            {
+              "op": "add",
+              "after": 27,
+              "lines": [
+                "",
+                "",
+                "@router.post(\"/loans/{loan_id}/renew\", response_model=Loan)",
+                "def renew_loan(loan_id: str, store: MemoryStore = Depends(get_store)) -> Loan:",
+                "    loan = store.loans[loan_id]",
+                "    loan.due = loan.due + timedelta(days=14)",
+                "    return loan"
+              ]
+            }
+          ],
+          "findings": [
+            {
+              "text": "The route changes the loan itself instead of calling a service function.",
+              "real": true,
+              "why": "Renewal is a borrowing rule. It belongs in the service, where the other rules and CheckoutError live."
+            },
+            {
+              "text": "An unknown loan_id raises KeyError, so the member gets a 500 instead of a 404.",
+              "real": true,
+              "why": "store.loans[loan_id] fails on a missing key. close_loan shows the pattern: a CheckoutError mapped to 404."
+            },
+            {
+              "text": "It hard-codes 14 instead of using LOAN_DAYS.",
+              "real": true,
+              "why": "The loan length would then live in two places and drift apart."
+            },
+            {
+              "text": "timedelta is used but never imported in this file.",
+              "real": true,
+              "why": "routes/loans.py only imports date, so the first renewal would crash with a NameError."
+            },
+            {
+              "text": "Renewing should be a GET request.",
+              "real": false,
+              "why": "Renewing changes data, so POST is correct. GET must not change anything."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "order-the-trace",
+      "prompt": "Put the steps of a successful POST /loans in order.",
+      "evidence": {
+        "kind": "order",
+        "items": [
+          "FastAPI parses the body into a CheckoutRequest and calls create_loan",
+          "create_loan calls checkout with today's date",
+          "checkout looks up the book and the member in the store",
+          "checkout checks availability and the loan limit",
+          "checkout saves the book and the new loan",
+          "FastAPI returns the loan as JSON with status 201"
+        ],
+        "explanation": "The route only translates; every lookup, rule and save happens inside checkout, in that order."
+      }
+    },
+    {
+      "id": "explain-the-409",
+      "prompt": "A member asks to borrow a book that is already out. Explain what they see, and why the service never mentions HTTP.",
+      "selfCheck": {
+        "expertAnswer": "checkout raises a CheckoutError saying the book is already checked out. create_loan catches it and raises an HTTPException with status 409 and that message. Keeping HTTP out of the service means the same rules work for any caller, such as a script or a test.",
+        "checklist": [
+          "Names CheckoutError as what the service raises",
+          "Says the route turns it into a 409 with the message",
+          "Explains that the service stays usable outside HTTP"
+        ]
+      }
+    }
+  ]
+}

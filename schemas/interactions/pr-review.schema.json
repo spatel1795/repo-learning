@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/spatel1795/repo-learning/schemas/interactions/pr-review.schema.json",
+  "title": "PR review",
+  "description": "A proposed change to the lines of one Ref, and review comments the learner judges. `build` assembles the diff from the cited Source lines plus the authored patch. At least one finding is real (enforced by check).",
+  "type": "object",
+  "required": ["title", "description", "ref", "patch", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "ref": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "patch": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["op"],
+        "properties": { "op": { "enum": ["add", "remove"] } },
+        "discriminator": { "propertyName": "op" },
+        "oneOf": [
+          {
+            "properties": {
+              "op": { "const": "add" },
+              "after": { "type": "integer", "minimum": 0, "description": "Source line number the new lines follow." },
+              "lines": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+            },
+            "required": ["op", "after", "lines"],
+            "additionalProperties": false
+          },
+          {
+            "properties": {
+              "op": { "const": "remove" },
+              "line": { "type": "integer", "minimum": 1 }
+            },
+            "required": ["op", "line"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["text", "real", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string", "minLength": 1 },
+          "real": { "type": "boolean" },
+          "why": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

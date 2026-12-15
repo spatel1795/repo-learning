@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/spatel1795/repo-learning/schemas/interactions/decision-cards.schema.json",
+  "title": "Decision cards",
+  "description": "A design scenario with options. Exactly one option is best (enforced by check); every option explains why.",
+  "type": "object",
+  "required": ["scenario", "options"],
+  "additionalProperties": false,
+  "properties": {
+    "scenario": { "type": "string", "minLength": 1 },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["label", "best", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "best": { "type": "boolean" },
+          "why": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

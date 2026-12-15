@@ -1,0 +1,53 @@
+{
+  "id": "what-it-does",
+  "refs": {
+    "models-loan": {
+      "path": "app/models.py",
+      "lines": [20, 25],
+      "hash": "sha256:24342908c36498ce1d181f4132052a3ecc4fa63b82cd7d481cde435304967f4e"
+    },
+    "create-loan": {
+      "path": "app/routes/loans.py",
+      "lines": [14, 19],
+      "hash": "sha256:70d073c1e8b5faed26961a7ee217cdd52fb829f810f74e81466cfa1b15e040fc"
+    },
+    "checkout-guards": {
+      "path": "app/services/checkout.py",
+      "lines": [17, 26],
+      "hash": "sha256:9b363ec4b6a7cab7bc31f8b86204cc134af432592c60f772f38f11387bb46126"
+    },
+    "store-class": {
+      "path": "app/store/memory.py",
+      "lines": [6, 10],
+      "hash": "sha256:1065fb5f56713badc3d42e7ba24f602e8986403f6551613a7b3209dd3a23a359"
+    },
+    "entrypoint": {
+      "path": "app/main.py",
+      "lines": [7, 9],
+      "hash": "sha256:3a528858139ba54c5789da1719e1737b25bd2c74a8b637f14f8163c5826fff96"
+    }
+  },
+  "steps": [
+    {
+      "id": "find-loan-length",
+      "prompt": "The library wants loans to last three weeks instead of two. Which file do you open?",
+      "evidence": {
+        "kind": "find-file",
+        "path": "app/services/checkout.py",
+        "explanation": "Loan length is a borrowing rule, so it lives in the service as `LOAN_DAYS`."
+      }
+    },
+    {
+      "id": "swap-the-store",
+      "prompt": "The library moves its data from memory to a database. Which layers change, and which stay the same?",
+      "selfCheck": {
+        "expertAnswer": "Only the store changes: a new class with the same methods as MemoryStore replaces it. Routes and services keep working because they only call store methods like get_book and save_loan.",
+        "checklist": [
+          "Says the store is the layer that changes",
+          "Says routes and services stay the same",
+          "Explains why: they only use the store's methods, not its dictionaries"
+        ]
+      }
+    }
+  ]
+}

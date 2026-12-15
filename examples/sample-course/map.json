@@ -1,0 +1,20 @@
+{
+  "layers": [
+    { "id": "entrypoint", "title": "Entrypoint", "summary": "Builds the app and plugs in the routes.", "paths": ["app/main.py"] },
+    { "id": "routes", "title": "Routes", "summary": "HTTP in, HTTP out. Turns requests into service calls and errors into status codes.", "paths": ["app/routes/"] },
+    { "id": "services", "title": "Services", "summary": "The borrowing rules. Knows nothing about HTTP.", "paths": ["app/services/"] },
+    { "id": "store", "title": "Store", "summary": "Keeps books, members and loans. In memory today.", "paths": ["app/store/"] },
+    { "id": "models", "title": "Models", "summary": "The shapes every layer shares: Book, Member, Loan.", "paths": ["app/models.py"] }
+  ],
+  "flows": [
+    {
+      "id": "checkout",
+      "title": "Borrow a book (POST /loans)",
+      "steps": [
+        { "title": "create_loan receives the request", "path": "app/routes/loans.py" },
+        { "title": "checkout applies the rules", "path": "app/services/checkout.py" },
+        { "title": "MemoryStore looks up and saves records", "path": "app/store/memory.py" }
+      ]
+    }
+  ]
+}

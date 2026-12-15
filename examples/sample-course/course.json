@@ -1,0 +1,26 @@
+{
+  "id": "library-checkout",
+  "title": "Library checkout: a first tour",
+  "description": "Get up to speed on the library checkout service: what it does, how its layers split the work, and what happens when someone borrows a book.",
+  "repo": { "name": "library-checkout" },
+  "sampleLesson": "checkout-flow",
+  "parts": [
+    {
+      "id": "orientation",
+      "title": "Orientation",
+      "lessons": [
+        {
+          "id": "what-it-does",
+          "title": "What the service does",
+          "objective": "Name the three layers, say what each one owns, and find the file to change for a given rule."
+        },
+        {
+          "id": "checkout-flow",
+          "title": "Follow a checkout",
+          "objective": "Trace POST /loans from the route to the store, and decide where a new borrowing rule belongs.",
+          "interactions": ["layer-sort-map", "bug-hunt", "decision-cards", "pr-review"]
+        }
+      ]
+    }
+  ]
+}

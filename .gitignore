@@ -1,0 +1,22 @@
+node_modules/
+.DS_Store
+*.log
+*.tgz
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Local agent state
+.claude/settings.local.json
+.claude/.cc-writes/
+
+# Generated courses and any real source material never get committed
+/course/
+/out/
+/sources/
+/.cache/
+
+# Local provenance denylist (terms that must never appear in this repo)
+.provenance-denylist

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/spatel1795/repo-learning/schemas/lesson.schema.json",
+  "title": "lessons/<id>.json",
+  "description": "A lesson's data: the Refs its prose cites, and its practice steps. The prose lives in lessons/<id>.md with '## Learn', an optional '## Practice' intro, and '## Wrap up'.",
+  "type": "object",
+  "required": ["id", "refs", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "#/$defs/slug" },
+    "refs": {
+      "type": "object",
+      "description": "Ref name -> lines of Source. Prose cites a Ref as [text](ref:name).",
+      "propertyNames": { "$ref": "#/$defs/slug" },
+      "additionalProperties": { "$ref": "#/$defs/ref" }
+    },
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "line": { "type": "integer", "minimum": 1 },
+    "ref": {
+      "type": "object",
+      "required": ["path", "lines", "hash"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "description": "Repo-relative path." },
+        "lines": {
+          "type": "array",
+          "description": "[first, last], 1-based and inclusive.",
+          "prefixItems": [{ "$ref": "#/$defs/line" }, { "$ref": "#/$defs/line" }],
+          "items": false,
+          "minItems": 2
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "sha256 of the cited lines joined with \\n."
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "description": "A practice step. It is graded by its selfCheck, its evidence task, or its Interaction's answer key; check blocks a step with none of them.",
+      "required": ["id", "prompt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "prompt": { "$ref": "#/$defs/text", "description": "Markdown; may cite Refs." },
+        "selfCheck": { "$ref": "#/$defs/selfCheck" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "interaction": { "$ref": "#/$defs/interaction" }
+      }
+    },
+    "selfCheck": {
+      "type": "object",
+      "required": ["expertAnswer", "checklist"],
+      "additionalProperties": false,
+      "properties": {
+        "expertAnswer": { "$ref": "#/$defs/text" },
+        "checklist": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "enum": ["click-line", "order", "find-file"] } },
+      "discriminator": { "propertyName": "kind" },
+      "oneOf": [
+        {
+          "properties": {
+            "kind": { "const": "click-line" },
+            "ref": { "$ref": "#/$defs/slug" },
+            "line": { "$ref": "#/$defs/line" },
+            "explanation": { "$ref": "#/$defs/text" }
+          },
+          "required": ["kind", "ref", "line", "explanation"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "kind": { "const": "order" },
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/text" },
+              "description": "In the correct order; the site shuffles them."
+            },
+            "explanation": { "$ref": "#/$defs/text" }
+          },
+          "required": ["kind", "items", "explanation"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "kind": { "const": "find-file" },
+            "path": { "$ref": "#/$defs/text" },
+            "explanation": { "$ref": "#/$defs/text" }
+          },
+          "required": ["kind", "path", "explanation"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "interaction": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "enum": ["bug-hunt", "layer-sort-map", "decision-cards", "pr-review"] } },
+      "discriminator": { "propertyName": "type" },
+      "oneOf": [
+        {
+          "properties": {
+            "type": { "const": "bug-hunt" },
+            "data": { "$ref": "https://github.com/spatel1795/repo-learning/schemas/interactions/bug-hunt.schema.json" }
+          },
+          "required": ["type", "data"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "layer-sort-map" },
+            "data": { "$ref": "https://github.com/spatel1795/repo-learning/schemas/interactions/layer-sort-map.schema.json" }
+          },
+          "required": ["type", "data"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "decision-cards" },
+            "data": { "$ref": "https://github.com/spatel1795/repo-learning/schemas/interactions/decision-cards.schema.json" }
+          },
+          "required": ["type", "data"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "pr-review" },
+            "data": { "$ref": "https://github.com/spatel1795/repo-learning/schemas/interactions/pr-review.schema.json" }
+          },
+          "required": ["type", "data"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

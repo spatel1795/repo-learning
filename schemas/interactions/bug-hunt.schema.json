@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/spatel1795/repo-learning/schemas/interactions/bug-hunt.schema.json",
+  "title": "Bug hunt",
+  "description": "A symptom and candidate lines across the lesson's Refs. Exactly one candidate is the root cause (enforced by check).",
+  "type": "object",
+  "required": ["symptom", "candidates"],
+  "additionalProperties": false,
+  "properties": {
+    "symptom": { "type": "string", "minLength": 1 },
+    "candidates": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["ref", "line", "rootCause", "why"],
+        "additionalProperties": false,
+        "properties": {
+          "ref": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "line": { "type": "integer", "minimum": 1, "description": "A line number in the Source file, inside the Ref's range." },
+          "rootCause": { "type": "boolean" },
+          "why": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
