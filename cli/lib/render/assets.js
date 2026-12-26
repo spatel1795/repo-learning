@@ -11,6 +11,7 @@ export const RUNTIME_ASSETS = [
   { from: 'runtime/shell/shell.js', to: 'assets/shell.js' },
   { from: 'runtime/self-check/self-check.js', to: 'assets/self-check.js' },
   { from: 'runtime/self-check/evidence.js', to: 'assets/evidence.js' },
+  { from: 'runtime/interactions/bug-hunt.js', to: 'assets/bug-hunt.js' },
   { from: 'runtime/interactions/interactions.js', to: 'assets/interactions.js' },
   { from: 'runtime/shell/index-page.js', to: 'assets/index-page.js' },
   { from: 'runtime/shell/lesson-page.js', to: 'assets/lesson-page.js' },

@@ -21,10 +21,13 @@
   },
   "files": [
     "cli",
-    "runtime",
+    "runtime/shell",
+    "runtime/interactions",
+    "runtime/self-check",
     "schemas",
     "skills",
     "agents",
+    "evals",
     ".claude-plugin"
   ],
   "devDependencies": {

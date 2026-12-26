@@ -1,0 +1,9 @@
+{
+  "id": "find-service-layer",
+  "objective": "Locate where borrowing rules live versus HTTP adapters.",
+  "evidence": {
+    "kind": "find-file",
+    "path": "app/services/checkout.py",
+    "explanation": "Services enforce rules; routes only adapt HTTP."
+  }
+}

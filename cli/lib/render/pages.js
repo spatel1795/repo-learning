@@ -2,9 +2,9 @@ import { CONTENT_SECURITY_POLICY } from './csp.js';
 import { escapeHtml, escapeJsonForScript } from './escape.js';
 import { renderMarkdown } from './markdown.js';
 import { parseLessonMarkdown, courseLessons } from '../course-folder.js';
-import { renderStepBlock, evidenceAnswer } from './steps.js';
+import { renderStepBlock, evidenceAnswer, interactionAnswer } from './steps.js';
 
-const ASSET_SCRIPTS = ['storage.js', 'shell.js', 'self-check.js', 'evidence.js', 'interactions.js'];
+const ASSET_SCRIPTS = ['storage.js', 'shell.js', 'self-check.js', 'evidence.js', 'bug-hunt.js', 'interactions.js'];
 
 function headBlock({ title, courseId, assetPrefix, pageScript, data }) {
   const scripts = ASSET_SCRIPTS.map((s) => `  <script src="${assetPrefix}${s}" defer></script>`).join('\n');
@@ -42,6 +42,7 @@ function shellChromeEnd(course) {
         <h2 class="code-panel-title" id="code-panel-title">Source</h2>
         <button type="button" class="code-panel-close" id="code-panel-close" aria-label="Close code panel">×</button>
       </div>
+      <p id="code-question" hidden></p>
       <pre class="code-panel-body" id="code-panel-body" tabindex="0"></pre>
     </div>
   </aside>
@@ -129,7 +130,15 @@ export function renderLessonPage({ folder, lessonEntry, lessonRecord, refs, nav 
     courseId: course.id,
     lessonId: json.id,
     refs,
-    answers: Object.fromEntries(steps.flatMap((s) => (s.evidence ? [[s.id, evidenceAnswer(s)]] : []))),
+    answers: Object.fromEntries(
+      steps.flatMap((s) => {
+        const ev = evidenceAnswer(s);
+        if (ev) return [[s.id, ev]];
+        const ia = interactionAnswer(s);
+        if (ia) return [[s.id, ia]];
+        return [];
+      }),
+    ),
     nav,
   };
 
@@ -149,11 +158,22 @@ ${shellChrome()}
 </nav>
 <h1>${escapeHtml(lessonEntry.title)}</h1>
 <p class="lesson-objective">${escapeHtml(lessonEntry.objective)}</p>
+<nav class="lesson-jump" aria-label="Lesson sections">${[
+    learn ? '<a href="#learn-heading">Learn</a>' : '',
+    steps.length > 0 ? '<a href="#practice-heading">Practice</a>' : '',
+    wrapUp ? '<a href="#wrap-heading">Wrap up</a>' : '',
+  ]
+    .filter(Boolean)
+    .join('')}</nav>
 <article class="lesson-stages">
-  <section class="stage stage-learn" aria-labelledby="learn-heading">
+  ${
+    learn
+      ? `<section class="stage stage-learn" aria-labelledby="learn-heading">
     <h2 id="learn-heading">Learn</h2>
     <div class="md">${learn}</div>
-  </section>
+  </section>`
+      : ''
+  }
   ${steps.length > 0 ? `<section class="stage stage-practice" aria-labelledby="practice-heading">
     <h2 id="practice-heading">Practice</h2>
     ${practiceIntro ? `<div class="practice-intro md">${practiceIntro}</div>` : ''}

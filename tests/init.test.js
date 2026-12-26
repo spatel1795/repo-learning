@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { init } from '../cli/lib/init.js';
 import { check } from '../cli/lib/check.js';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 async function tempGitRepo() {
   const dir = await mkdtemp(path.join(tmpdir(), 'rl-git-'));
@@ -42,3 +44,19 @@ test('init refuses a non-empty directory', async () => {
   await writeFile(path.join(dir, 'existing.txt'), 'x\n');
   await assert.rejects(() => init(dir, {}), /not empty/);
 });
+
+test('init assigns a stable random course id independent of folder name', async () => {
+  const parent = await mkdtemp(path.join(tmpdir(), 'rl-init-parent-'));
+  const sameName = 'identical-folder-name';
+  const dirA = path.join(parent, 'a', sameName);
+  const dirB = path.join(parent, 'b', sameName);
+  const { courseId: idA } = await init(dirA, {});
+  const { courseId: idB } = await init(dirB, {});
+  assert.match(idA, UUID_RE);
+  assert.match(idB, UUID_RE);
+  assert.notEqual(idA, idB);
+  assert.notEqual(idA, sameName);
+  const onDisk = JSON.parse(await readFile(path.join(dirA, 'course.json'), 'utf8'));
+  assert.equal(onDisk.id, idA);
+});
+

@@ -271,13 +271,13 @@ test('warn: long-sentence', async () => {
   assert.ok(finding(report, 'long-sentence', 'warn'));
 });
 
-test('warn: no-practice', async () => {
+test('block: no-practice', async () => {
   const dir = await copyFixture();
   const lesson = JSON.parse(await readFile(path.join(dir, 'lessons/what-it-does.json'), 'utf8'));
   lesson.steps = [];
   await writeFile(path.join(dir, 'lessons/what-it-does.json'), JSON.stringify(lesson, null, 2));
   const report = await check(dir, { repo: REPO });
-  assert.ok(finding(report, 'no-practice', 'warn'));
+  assert.ok(finding(report, 'no-practice', 'block'));
 });
 
 test('warn: lesson-unlisted', async () => {

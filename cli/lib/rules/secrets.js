@@ -32,3 +32,5 @@ export function scanTextForSecret(text) {
 export function scanLinesForSecret(lines) {
   return scanTextForSecret(lines.join('\n'));
 }
+
+export const SECRET_PATTERN_KINDS = PATTERNS.map((p) => p.kind);

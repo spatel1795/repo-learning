@@ -77,7 +77,7 @@ function renderInteraction(step, refs, mapLayers) {
   const { type, data } = step.interaction;
   let inner = '';
   if (type === 'bug-hunt') {
-    inner = renderBugHunt(data, refs);
+    inner = renderBugHunt(data, refs, escapeHtml(step.id));
   } else if (type === 'layer-sort-map') {
     inner = renderLayerSort(data, refs, mapLayers);
   } else if (type === 'decision-cards') {
@@ -88,23 +88,40 @@ function renderInteraction(step, refs, mapLayers) {
   return `<div class="interaction interaction-${escapeHtml(type)}" data-step-id="${escapeHtml(step.id)}">${inner}</div>`;
 }
 
-function renderBugHunt(data, refs) {
+function renderBugHunt(data, refs, id) {
   const symptom = renderMarkdown(data.symptom);
-  const items = data.candidates
+  const choices = data.candidates
     .map((c) => {
+      const key = `${c.ref}:${c.line}`;
       const code = escapeHtml(lineTextAt(refs, c.ref, c.line));
-      return `<li class="bug-candidate"><span class="bug-meta">${escapeHtml(refs[c.ref]?.path ?? c.ref)}:${c.line}</span><pre class="code-snap"><code>${code}</code></pre></li>`;
+      const label = `${escapeHtml(refs[c.ref]?.path ?? c.ref)}:${c.line}`;
+      return `<li class="bug-candidate">
+  <label class="bug-choice"><input type="radio" name="bug-${id}" value="${escapeHtml(key)}"> <span class="bug-meta">${label}</span></label>
+  <pre class="code-snap"><code>${code}</code></pre>
+  <button type="button" class="bug-inspect" data-ref="${escapeHtml(c.ref)}" data-line="${c.line}" aria-label="Inspect ${label} in Source">Inspect in Source</button>
+</li>`;
     })
     .join('');
-  const key = renderAnswerKey(
-    data.candidates.map((c) => ({
-      label: `${refs[c.ref]?.path ?? c.ref}:${c.line}`,
-      correct: c.rootCause,
-      why: c.why,
-    })),
-    'Root cause',
-  );
-  return `<p class="interaction-label">Symptom</p><div class="bug-symptom">${symptom}</div><p class="interaction-label">Candidates</p><ul class="bug-candidates">${items}</ul>${key}`;
+  const hints = (data.hints ?? [])
+    .map(
+      (text, i) =>
+        `<details class="bug-hint"><summary>Hint ${i + 1}</summary><div class="md">${renderMarkdown(text)}</div></details>`,
+    )
+    .join('');
+  const help = `<div class="bug-help">
+  <p class="bug-help-intro">Retry as often as you need.${hints ? ' Open a hint for a clue.' : ''} Reveal shows the answer and makes this attempt review-only.</p>
+  ${hints ? `<div class="bug-hints">${hints}</div>` : ''}
+  <button type="button" class="bug-reveal-btn" aria-expanded="false" aria-controls="bug-key-${id}">Reveal answer (review only)</button>
+</div>`;
+  return `<p class="interaction-label">Symptom</p><div class="bug-symptom">${symptom}</div>
+<p class="interaction-label">Which line is the root cause?</p>
+<fieldset class="bug-candidates-field"><legend class="sr-only">Root cause candidates</legend><ul class="bug-candidates">${choices}</ul></fieldset>
+<button type="button" class="bug-check primary">Check answer</button>
+<div class="step-feedback" aria-live="polite"><p class="ok" hidden>Correct.</p><p class="try-again" hidden></p></div>
+${help}
+<div class="bug-answer-key" id="bug-key-${id}" hidden><h4>Answer key (review only)</h4><ul>${data.candidates.map(c =>
+    `<li>${c.rootCause ? 'Root cause' : 'Not the cause'}: ${escapeHtml(refs[c.ref].path)}:${c.line} — ${escapeHtml(c.why)}</li>`
+  ).join('')}</ul></div>`;
 }
 
 function renderLayerSort(data, refs, mapLayers) {
@@ -180,4 +197,19 @@ export function evidenceAnswer(step) {
   if (e?.kind === 'order') return { kind: 'order', items: e.items };
   if (e?.kind === 'find-file') return { kind: 'find-file', path: e.path };
   return null;
+}
+
+export function interactionAnswer(step) {
+  const inter = step.interaction;
+  if (inter?.type !== 'bug-hunt') return null;
+  const root = inter.data.candidates.find((c) => c.rootCause);
+  if (!root) return null;
+  return {
+    kind: 'bug-hunt',
+    rootKey: `${root.ref}:${root.line}`,
+    candidates: inter.data.candidates.map((c) => ({
+      key: `${c.ref}:${c.line}`,
+      nudge: c.why,
+    })),
+  };
 }

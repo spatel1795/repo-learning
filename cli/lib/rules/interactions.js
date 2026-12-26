@@ -4,6 +4,12 @@ export function checkInteractionData(type, data, layerIds, refs, add) {
     if (roots.length !== 1) {
       add(`bug hunt must have exactly one root cause (found ${roots.length})`);
     }
+    const lines = new Set();
+    for (const candidate of data.candidates ?? []) {
+      const key = `${refs[candidate.ref]?.path}:${candidate.line}`;
+      if (lines.has(key)) add('bug hunt candidates must identify distinct Source lines');
+      lines.add(key);
+    }
     return;
   }
   if (type === 'decision-cards') {

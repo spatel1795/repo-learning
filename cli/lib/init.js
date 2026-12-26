@@ -1,14 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gitHead } from './git-head.js';
-
-function slugify(name) {
-  const slug = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return slug || 'course';
-}
 
 const WELCOME_MD = `## Learn
 
@@ -55,7 +48,7 @@ export async function init(courseDir, { repo } = {}) {
   if (entries.length > 0) throw new Error(`Refusing to init: "${courseDir}" exists and is not empty`);
 
   const absCourse = path.resolve(courseDir);
-  const courseId = slugify(path.basename(absCourse));
+  const courseId = randomUUID();
   const repoName = path.basename(repo ? path.resolve(repo) : absCourse);
   // Only a --repo can say which commit the course is written against.
   const commit = repo ? await gitHead(path.resolve(repo)) : null;
@@ -101,5 +94,5 @@ export async function init(courseDir, { repo } = {}) {
   await writeFile(path.join(absCourse, 'lessons/welcome.json'), `${JSON.stringify(WELCOME_JSON, null, 2)}\n`);
   await writeFile(path.join(absCourse, 'notes/style.md'), STYLE_MD);
 
-  return { files: files.sort() };
+  return { files: files.sort(), courseId };
 }

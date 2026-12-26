@@ -1,5 +1,5 @@
 # interactions
 
-Slice 1 renders interaction content at build time; `interactions.js` records progress when the learner opens the answer-key disclosure.
+**Bug hunt** (`bug-hunt.js`) is fully playable: local checking, hints, review-only reveal, Source line markers, and resume state via `RepolearnStorage.getStepState`.
 
-Future slices may add full `mount(el, data, { onResult })` modules per interaction type.
+Other interaction types still record progress when the learner opens the build-time answer-key disclosure (`interactions.js`).

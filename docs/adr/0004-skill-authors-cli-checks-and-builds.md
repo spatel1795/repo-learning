@@ -1,6 +1,7 @@
 # 0004: The skill writes the course; the CLI checks and builds it
 
 **Status**: accepted. Supersedes [0002](0002-standalone-cli-generator.md).
+[0005](0005-tour-review.md) supersedes the Reviewer tool allowance and the two-stop rule for direct tours.
 
 ## Decision
 

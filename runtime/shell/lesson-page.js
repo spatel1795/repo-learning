@@ -7,5 +7,5 @@ document.addEventListener('DOMContentLoaded', function () {
   RepolearnShell.mountNotes(data.lessonId);
   RepolearnSelfCheck.mountAll(data.lessonId);
   RepolearnEvidence.mountAll(data.lessonId, data.answers);
-  RepolearnInteractions.mountAll(data.lessonId);
+  RepolearnInteractions.mountAll(data.lessonId, data.answers);
 });

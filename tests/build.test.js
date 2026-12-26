@@ -60,7 +60,15 @@ Done.
   await writeFile(path.join(courseDir, 'lessons/xss-probe.md'), evil, 'utf8');
   await writeFile(
     path.join(courseDir, 'lessons/xss-probe.json'),
-    JSON.stringify({ id: 'xss-probe', refs: {}, steps: [] }, null, 2) + '\n',
+    JSON.stringify({
+      id: 'xss-probe',
+      refs: {},
+      steps: [{
+        id: 'inspect',
+        prompt: 'Which content was removed?',
+        selfCheck: { expertAnswer: 'Unsafe markup.', checklist: ['Identified unsafe markup'] },
+      }],
+    }),
   );
   const course = JSON.parse(await readFile(path.join(courseDir, 'course.json'), 'utf8'));
   course.parts[0].lessons.push({

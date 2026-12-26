@@ -81,6 +81,10 @@
         "type": "bug-hunt",
         "data": {
           "symptom": "POST /loans answers 409 \"Members can have at most 3 books at once\" for a member whose loans are all returned.",
+          "hints": [
+            "Trace what `active_loans(member_id)` returns when every loan has `returned = True`.",
+            "Compare [return_book](ref:return-book) with [active_loans](ref:active-loans): does the query filter on `returned`?"
+          ],
           "candidates": [
             {
               "ref": "checkout-guards",

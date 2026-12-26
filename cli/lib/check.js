@@ -112,10 +112,8 @@ export async function check(courseDir, { repo }) {
       // Citations can only be judged against a lesson .json that exists and validates.
       const refsKnown = lesson.json !== null && validate('lesson', lesson.json).length === 0;
       const stages = parseLessonMarkdown(lesson.md);
-      if (!stages.learn || !stages.wrapUp) {
-        const file = lesson.mdPath;
-        const missing = [!stages.learn && '## Learn', !stages.wrapUp && '## Wrap up'].filter(Boolean).join(' and ');
-        add('block', 'lesson-structure', file, `Missing ${missing}`, { lesson: lesson.id });
+      if (!stages.wrapUp) {
+        add('block', 'lesson-structure', lesson.mdPath, 'Missing ## Wrap up', { lesson: lesson.id });
       }
       const proseParts = [stages.learn, stages.practice, stages.wrapUp].filter(Boolean);
       for (const text of proseParts) {
@@ -171,7 +169,7 @@ export async function check(courseDir, { repo }) {
 
     const steps = lesson.json.steps ?? [];
     if (steps.length === 0) {
-      add('warn', 'no-practice', file, 'Lesson has no practice steps', { lesson: lesson.id });
+      add('block', 'no-practice', file, 'Lesson has no practice steps', { lesson: lesson.id });
     }
 
     const stepIds = new Set();
@@ -214,6 +212,12 @@ export async function check(courseDir, { repo }) {
       if (step.interaction) {
         usedInteractions.add(step.interaction.type);
         const names = interactionRefNames(step.interaction.type, step.interaction.data);
+        if (step.interaction.type === 'bug-hunt') {
+          const { symptom, hints = [] } = step.interaction.data;
+          for (const text of [symptom, ...hints]) {
+            for (const { name } of parseRefLinks(text)) names.push(name);
+          }
+        }
         for (const name of names) checkRefDefined(lesson, name, file, step.id, add);
 
         checkInteractionData(step.interaction.type, step.interaction.data, layerIds, refs, (msg) => {
