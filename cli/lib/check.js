@@ -8,6 +8,7 @@ import {
   findBoldTerms,
   findLongSentences,
   glossaryLookup,
+  glossaryUsage,
 } from './rules/prose.js';
 import { layerTaughtByRefs, repoPathExists } from './rules/map.js';
 import {
@@ -168,6 +169,18 @@ export async function check(courseDir, { repo }) {
     }
 
     const steps = lesson.json.steps ?? [];
+    const shown = new Set([
+      ...(lesson.md ? collectMdRefNames(lesson.md) : []),
+      ...[...JSON.stringify(steps).matchAll(/\(ref:([^)\s]+)\)/g)].map((m) => m[1]),
+      ...steps.map((s) => s.evidence?.ref),
+      ...steps.flatMap((s) => (s.interaction ? interactionRefNames(s.interaction.type, s.interaction.data) : [])),
+    ]);
+    for (const name of Object.keys(refs)) {
+      if (!shown.has(name)) {
+        add('warn', 'ref-unused', file, `Ref "${name}" is never shown to the learner`, { lesson: lesson.id });
+      }
+    }
+
     if (steps.length === 0) {
       add('block', 'no-practice', file, 'Lesson has no practice steps', { lesson: lesson.id });
     }
@@ -252,6 +265,33 @@ export async function check(courseDir, { repo }) {
           'course.json',
           `Lesson "${lesson.id}" interactions ${JSON.stringify(declared)} does not match steps ${JSON.stringify(actual)}`,
           { lesson: lesson.id },
+        );
+      }
+    }
+  }
+
+  const introduced = new Set();
+  const inCourseOrder = [...lessonMeta.keys(), ...[...folder.lessons.keys()].filter((id) => !lessonMeta.has(id))];
+  for (const id of inCourseOrder) {
+    const lesson = folder.lessons.get(id);
+    if (!lesson) continue;
+    const texts = [lesson.md ?? ''];
+    for (const step of lesson.json?.steps ?? []) {
+      texts.push(step.prompt ?? '');
+      if (step.interaction?.type === 'bug-hunt') {
+        texts.push(step.interaction.data?.symptom ?? '', ...(step.interaction.data?.hints ?? []));
+      }
+    }
+    const { introduces, mentions } = glossaryUsage(folder.glossary, texts.join('\n\n'));
+    for (const term of introduces) introduced.add(term);
+    for (const term of mentions) {
+      if (!introduced.has(term)) {
+        add(
+          'warn',
+          'term-unintroduced',
+          lesson.mdPath ?? lesson.jsonPath,
+          `Glossary term "${term}" is used before any lesson introduces it as **${term}**`,
+          { lesson: id },
         );
       }
     }

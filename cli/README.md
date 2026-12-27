@@ -43,6 +43,8 @@ Rule ids are stable: `check --json` reports them and the Reviewer agent acts on 
 | `map-path` | A `map.json` layer or flow path does not exist in the repo |
 | `term-undefined` | A bolded term is not in `glossary.json` (aliases count) |
 | `long-sentence` | A prose sentence is over 30 words |
+| `term-unintroduced` | A lesson uses a glossary term (or alias) that neither it nor an earlier lesson in `course.json` order bolds |
+| `ref-unused` | A Ref in a lesson's `refs` is never cited in its prose or steps, so the learner never sees it |
 | `lesson-unlisted` | Lesson files exist that `course.json` does not list |
 | `interactions-mismatch` | A lesson's `interactions` in `course.json` differ from the Interactions its steps use |
 | `repo-commit` | `course.json` records a commit other than the repo's HEAD |

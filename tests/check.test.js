@@ -309,3 +309,36 @@ test('warn: repo-commit', async () => {
   const report = await check(dir, { repo: REPO });
   assert.ok(finding(report, 'repo-commit', 'warn'));
 });
+test('warn: ref-unused names a Ref the learner never reaches', async () => {
+  const dir = await copyFixture();
+  const file = path.join(dir, 'lessons/what-it-does.json');
+  const lesson = JSON.parse(await readFile(file, 'utf8'));
+  lesson.refs['spare'] = lesson.refs['entrypoint'];
+  await writeFile(file, JSON.stringify(lesson, null, 2));
+  const report = await check(dir, { repo: REPO });
+  const unused = report.findings.filter((f) => f.rule === 'ref-unused');
+  assert.deepEqual(unused.map((f) => [f.severity, f.message]), [['warn', 'Ref "spare" is never shown to the learner']]);
+});
+
+test('warn: term-unintroduced when no lesson so far bolds a glossary term it uses', async () => {
+  const dir = await copyFixture();
+  const file = path.join(dir, 'lessons/what-it-does.md');
+  const md = await readFile(file, 'utf8');
+  await writeFile(file, md.replace('The **Store** keeps', 'The store keeps'));
+  const report = await check(dir, { repo: REPO });
+  const hits = report.findings.filter((f) => f.rule === 'term-unintroduced');
+  const message = 'Glossary term "Store" is used before any lesson introduces it as **Store**';
+  assert.deepEqual(new Set(hits.map((f) => [f.severity, f.lesson, f.message].join('|'))), new Set([
+    `warn|what-it-does|${message}`,
+    `warn|checkout-flow|${message}`,
+  ]));
+});
+
+test('term-unintroduced accepts a term introduced by an earlier lesson', async () => {
+  const dir = await copyFixture();
+  const course = JSON.parse(await readFile(path.join(dir, 'course.json'), 'utf8'));
+  const ids = course.parts.flatMap((p) => p.lessons.map((l) => l.id));
+  assert.deepEqual(ids, ['what-it-does', 'checkout-flow']);
+  const report = await check(dir, { repo: REPO });
+  assert.equal(report.findings.filter((f) => f.rule === 'term-unintroduced').length, 0);
+});

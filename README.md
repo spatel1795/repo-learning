@@ -64,7 +64,7 @@ claude --plugin-dir "$(pwd)"
 
 Confirm or narrow the proposed scope before exploration, or cancel. If the skill does not start, invoke `/repo-learning:repo-learning` with your request. Review the built Lesson once by opening its `index.html` in a browser. Multi-Lesson courses also have an outline review. If a role lacks permission, stop and review the host permissions for the named destination before resuming; don't reinitialize an existing course.
 
-**Plugin evals** (`claude plugin eval . --ablation none --trust-plugin --no-publish` in this repo; uses model usage). Cases cover positive/negative triggers, privacy **cancel** and **restrict**, finite repair budget with an unresolved Block, Curriculum critic, and choosing the primary goal over a richer Lesson. Privacy cases use `evals/**/fixtures/`, not `examples/sample-repo`. Results stay local under `evals/results/` (gitignored).
+**Plugin evals** (`claude plugin eval . --ablation none --trust-plugin --no-publish` in this repo; uses model usage). Cases cover positive/negative triggers, privacy **cancel** and **restrict**, finite repair budget with an unresolved Block, Curriculum critic, and choosing the primary goal over a richer Lesson. Privacy cases use `evals/**/fixtures/`, not `examples/sample-repo`. Results stay local under `evals/results/` (gitignored). `npm run eval:critic` runs the Curriculum critic cases three times each and fails when any case passes fewer than 2 of 3 runs.
 
 See the [integrated trial](docs/first-trial.md) and [offline browser checks](runtime/docs/practice-file-url.md).
 

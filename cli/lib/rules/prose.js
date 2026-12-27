@@ -35,6 +35,24 @@ export function linkTextOnly(markdown) {
   return markdown.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
 }
 
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Glossary terms (canonical names) that `text` bolds, and those it mentions anywhere outside code. */
+export function glossaryUsage(glossary, text) {
+  const plain = linkTextOnly(stripCodeSpans(stripFencedCode(text)));
+  const bolded = new Set(findBoldTerms(text).map((t) => t.toLowerCase()));
+  const introduces = new Set();
+  const mentions = new Set();
+  for (const entry of glossary?.terms ?? []) {
+    const names = [entry.term, ...(entry.aliases ?? [])];
+    if (names.some((n) => bolded.has(n.toLowerCase()))) introduces.add(entry.term);
+    if (names.some((n) => new RegExp(`\\b${escapeRegExp(n)}\\b`, 'i').test(plain))) mentions.add(entry.term);
+  }
+  return { introduces, mentions };
+}
+
 function wordsInSentence(sentence) {
   let s = linkTextOnly(sentence);
   const codeWords = [];

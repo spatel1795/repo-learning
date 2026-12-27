@@ -21,7 +21,8 @@
     "test:browser:matrix": "playwright test --project=chrome --project=firefox --project=webkit",
     "test:browser:storage": "playwright test --project=chrome --project=firefox --project=webkit storage-file-url.spec.js",
     "test:browser:practice": "playwright test --project=chrome --project=firefox --project=webkit practice.spec.js",
-    "ci": "npm run lint && npm test"
+    "ci": "npm run lint && npm test",
+    "eval:critic": "mkdir -p evals/results && claude plugin eval . --tag critic --ablation none --trust-plugin --no-publish --threshold 0 --json evals/results/critic.json && node evals/pass-rate.js evals/results/critic.json"
   },
   "files": [
     "cli",

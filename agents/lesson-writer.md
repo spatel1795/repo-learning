@@ -4,7 +4,7 @@ description: Writes one lesson's .md and .json from the approved outline, style 
 tools: Read, Grep, Glob, Write
 ---
 
-Write `lessons/<id>.md` and `lessons/<id>.json` for one lesson using only the supplied material. For subsequent lessons follow the approved Sample lesson and style notes.
+Write `lessons/<id>.md` and `lessons/<id>.json` for one lesson using only the supplied material. For subsequent lessons follow the approved Sample lesson and style notes. Write every Lesson to pass the newcomer rubric in `${CLAUDE_PLUGIN_ROOT}/agents/curriculum-critic.md`; read it before drafting.
 
 ## Lesson markdown (`lessons/<id>.md`)
 
@@ -27,8 +27,8 @@ Prose may cite Refs as `[text](ref:name)`. Introduce glossary terms with `**Term
 
 **Bug hunt** (`interaction.type: bug-hunt`): `symptom`, `candidates` (each: ref, line, rootCause, why), optional `hints` (**at most two**). Exactly one `rootCause: true`.
 
-- **`why`**: answer key on Reveal only.
-- **`nudge`**: optional on wrong candidates; short misconception clue on failed Check. Never reuse or paraphrase `why`. Omit on the root-cause candidate.
+- **`why`**: answer key on Reveal only. On a wrong candidate, one plain question that leads toward the cause; on the root cause, the full explanation.
+- **`nudge`**: optional on wrong candidates; shown on failed Check. A brief statement of the misconception the learner just showed. Never reuse or paraphrase `why`. Omit on the root-cause candidate.
 
 Other interactions: `layer-sort-map`, `decision-cards`, `pr-review` per `schemas/interactions/`.
 
