@@ -16,10 +16,10 @@ You receive only what you need: the learner's question, the outline or Lesson `.
 
 ## Newcomer rubric
 
-The `lesson-writer` writes to this rubric; you judge against it. Each item names the target and the miss to look for. The items come from paired comparisons recorded in `evals/eye-exam/pairs.json`; change an item only with new pairs there.
+The `lesson-writer` writes to this rubric; you judge against it. Each item names the target and the miss to look for.
 
 1. **Focus.** Every sentence, snippet and step moves the learner toward this Lesson's point. Keep light commentary that helps the learner read what is shown: what a shown check accepts and rejects, or why a design is deliberate ("returned loans stay on purpose, as history"). Miss: comparisons with other languages or tools beyond one clause saying they differ, and warnings about risks unrelated to the point (restarts, races).
-2. **Story first.** Learn opens with who and what happened, then the path the request takes, in plain prose order. Miss: Learn opens with layer names, or compresses the path into jargon.
+2. **Story first.** Learn opens with who and what happened, then the path the request takes, in plain prose order. Miss: Learn opens with layer names, or compresses the path into jargon or an arrow chain (`route >> guard >> store`).
 3. **Teach the concept, keep the discovery.** Learn gives both sides the learner will compare: the rule or data meaning as written ("$4 per started 500 g", "a return marks the loan `returned`") and what the deciding code does (`Math.floor` rounds down). Practice is where the learner applies one to the other. Miss: either side first appears in a hint or answer key, or Learn works the rule out for the Lesson's own case ("so 501 g is 2 units, $8"), which states the mismatch.
 4. **Show only lines that matter.** A pass-through step (printing, forwarding) is described in prose with no snippet. Shown lines have their unfamiliar syntax explained where they appear. Miss: a snippet whose syntax is unexplained, or one that teaches nothing toward the point.
 5. **Terms come with their role.** Domain words, team vocabulary and protocol codes are defined at first use, together with what they tell the learner to look for ("a 409 means the app refused on purpose, so look for the rule"). Miss: "guard", "store", "409" used bare, or defined without why they matter here.

@@ -1,3 +1,5 @@
+import { collectMdRefNames, stepMarkdown } from './prose.js';
+
 export function checkInteractionData(type, data, layerIds, refs, add) {
   if (type === 'bug-hunt') {
     const roots = (data.candidates ?? []).filter((c) => c.rootCause);
@@ -47,6 +49,15 @@ export function interactionRefNames(type, data) {
     names.push(data.ref);
   }
   return names;
+}
+
+/** Every Ref a step shows: links in its Markdown, its click-line target and its Interaction's Refs. */
+export function stepRefNames(step) {
+  return [
+    ...stepMarkdown(step).flatMap(collectMdRefNames),
+    ...(step.evidence?.ref ? [step.evidence.ref] : []),
+    ...(step.interaction ? interactionRefNames(step.interaction.type, step.interaction.data) : []),
+  ];
 }
 
 export function checkLineRanges(step, refs, add) {

@@ -1,5 +1,5 @@
 import { loadCourseFolder, courseLessons, parseLessonMarkdown } from './course-folder.js';
-import { readRef, parseRefLinks } from './refs.js';
+import { readRef } from './refs.js';
 import { validate } from './schemas.js';
 import { gitHead } from './git-head.js';
 import { scanLinesForSecret } from './rules/secrets.js';
@@ -9,12 +9,13 @@ import {
   findLongSentences,
   glossaryLookup,
   glossaryUsage,
+  stepMarkdown,
 } from './rules/prose.js';
 import { layerTaughtByRefs, repoPathExists } from './rules/map.js';
 import {
   checkInteractionData,
   checkLineRanges,
-  interactionRefNames,
+  stepRefNames,
 } from './rules/interactions.js';
 
 const ORDER = { block: 0, warn: 1 };
@@ -169,12 +170,7 @@ export async function check(courseDir, { repo }) {
     }
 
     const steps = lesson.json.steps ?? [];
-    const shown = new Set([
-      ...(lesson.md ? collectMdRefNames(lesson.md) : []),
-      ...[...JSON.stringify(steps).matchAll(/\(ref:([^)\s]+)\)/g)].map((m) => m[1]),
-      ...steps.map((s) => s.evidence?.ref),
-      ...steps.flatMap((s) => (s.interaction ? interactionRefNames(s.interaction.type, s.interaction.data) : [])),
-    ]);
+    const shown = new Set([...(lesson.md ? collectMdRefNames(lesson.md) : []), ...steps.flatMap(stepRefNames)]);
     for (const name of Object.keys(refs)) {
       if (!shown.has(name)) {
         add('warn', 'ref-unused', file, `Ref "${name}" is never shown to the learner`, { lesson: lesson.id });
@@ -201,9 +197,7 @@ export async function check(courseDir, { repo }) {
         });
       }
 
-      for (const { name } of parseRefLinks(step.prompt ?? '')) {
-        checkRefDefined(lesson, name, file, step.id, add);
-      }
+      for (const name of stepRefNames(step)) checkRefDefined(lesson, name, file, step.id, add);
       if (step.prompt) {
         for (const term of findBoldTerms(step.prompt)) {
           if (!glossarySet.has(term.toLowerCase())) {
@@ -218,21 +212,8 @@ export async function check(courseDir, { repo }) {
         }
       }
 
-      if (step.evidence?.kind === 'click-line' && step.evidence.ref) {
-        checkRefDefined(lesson, step.evidence.ref, file, step.id, add);
-      }
-
       if (step.interaction) {
         usedInteractions.add(step.interaction.type);
-        const names = interactionRefNames(step.interaction.type, step.interaction.data);
-        if (step.interaction.type === 'bug-hunt') {
-          const { symptom, hints = [] } = step.interaction.data;
-          for (const text of [symptom, ...hints]) {
-            for (const { name } of parseRefLinks(text)) names.push(name);
-          }
-        }
-        for (const name of names) checkRefDefined(lesson, name, file, step.id, add);
-
         checkInteractionData(step.interaction.type, step.interaction.data, layerIds, refs, (msg) => {
           add('block', 'interaction', file, msg, { lesson: lesson.id, step: step.id });
         });
@@ -275,13 +256,7 @@ export async function check(courseDir, { repo }) {
   for (const id of inCourseOrder) {
     const lesson = folder.lessons.get(id);
     if (!lesson) continue;
-    const texts = [lesson.md ?? ''];
-    for (const step of lesson.json?.steps ?? []) {
-      texts.push(step.prompt ?? '');
-      if (step.interaction?.type === 'bug-hunt') {
-        texts.push(step.interaction.data?.symptom ?? '', ...(step.interaction.data?.hints ?? []));
-      }
-    }
+    const texts = [lesson.md ?? '', ...(lesson.json?.steps ?? []).flatMap(stepMarkdown)];
     const { introduces, mentions } = glossaryUsage(folder.glossary, texts.join('\n\n'));
     for (const term of introduces) introduced.add(term);
     for (const term of mentions) {

@@ -109,6 +109,18 @@ export function findLongSentences(stageText, limit = 30) {
   return hits;
 }
 
+/** Every Markdown string a built step renders for the learner. */
+export function stepMarkdown(step) {
+  const { type, data = {} } = step.interaction ?? {};
+  return [
+    step.prompt,
+    step.selfCheck?.expertAnswer,
+    step.evidence?.explanation,
+    ...(type === 'bug-hunt' ? [data.symptom, ...(data.hints ?? [])] : []),
+    ...(type === 'decision-cards' ? [data.scenario] : []),
+  ].filter(Boolean);
+}
+
 export function collectMdRefNames(markdown) {
   return parseRefLinks(markdown).map((r) => r.name);
 }

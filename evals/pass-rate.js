@@ -10,10 +10,15 @@ if (!file) {
 }
 
 const { cases } = JSON.parse(readFileSync(file, 'utf8'));
+if (!cases?.length) {
+  console.error('No eval cases ran; check the --case or --tag filter.');
+  process.exit(1);
+}
+
 const below = cases.flatMap(({ name, arms }) => {
   const runs = arms.with.length;
   const passed = arms.with.filter((run) => run.passed).length;
-  return passed * 3 < runs * 2 ? [`${name}: ${passed} of ${runs} runs passed`] : [];
+  return runs === 0 || passed * 3 < runs * 2 ? [`${name}: ${passed} of ${runs} runs passed`] : [];
 });
 
 if (below.length) {

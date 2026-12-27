@@ -309,15 +309,31 @@ test('warn: repo-commit', async () => {
   const report = await check(dir, { repo: REPO });
   assert.ok(finding(report, 'repo-commit', 'warn'));
 });
+
 test('warn: ref-unused names a Ref the learner never reaches', async () => {
   const dir = await copyFixture();
   const file = path.join(dir, 'lessons/what-it-does.json');
   const lesson = JSON.parse(await readFile(file, 'utf8'));
-  lesson.refs['spare'] = lesson.refs['entrypoint'];
+  lesson.refs.spare = lesson.refs.entrypoint;
   await writeFile(file, JSON.stringify(lesson, null, 2));
   const report = await check(dir, { repo: REPO });
   const unused = report.findings.filter((f) => f.rule === 'ref-unused');
   assert.deepEqual(unused.map((f) => [f.severity, f.message]), [['warn', 'Ref "spare" is never shown to the learner']]);
+});
+
+test('a Ref cited in a self-check expert answer is shown, and must be defined', async () => {
+  const dir = await copyFixture();
+  const file = path.join(dir, 'lessons/what-it-does.json');
+  const lesson = JSON.parse(await readFile(file, 'utf8'));
+  lesson.refs.spare = lesson.refs.entrypoint;
+  lesson.steps.find((s) => s.id === 'swap-the-store').selfCheck.expertAnswer +=
+    ' See [the entry point](ref:spare) and [a ghost](ref:ghost).';
+  await writeFile(file, JSON.stringify(lesson, null, 2));
+  const report = await check(dir, { repo: REPO });
+  assert.equal(report.findings.filter((f) => f.rule === 'ref-unused').length, 0);
+  assert.deepEqual(report.findings.filter((f) => f.rule === 'ref-undefined').map((f) => [f.severity, f.step, f.message]), [
+    ['block', 'swap-the-store', 'Ref "ghost" is cited but not defined in refs'],
+  ]);
 });
 
 test('warn: term-unintroduced when no lesson so far bolds a glossary term it uses', async () => {

@@ -12,7 +12,7 @@ Use the repo-learning Curriculum critic on this technically valid Lesson. The le
 
 Learn: "501 g costs the same as 500 g. The rate card says $4 per started 500 g, plus $3 once for express. Express is a flat fee on purpose, so it never changes with weight."
 
-Example 2, "Check the weight", cites parcel.ts:15-17 (`if (!Number.isSafeInteger(grams) || grams <= 0) {` …), followed by "501 passes because it is a positive whole number."
+Example 2, "Check the weight", cites parcel.ts:15-17 (`if (!Number.isSafeInteger(grams) || grams <= 0) {` …), followed by "501 passes because it is a positive whole number. The check rejects zero, negative and fractional weights."
 
 Example 3, "Price the parcel", cites parcel.ts:3-6:
 
