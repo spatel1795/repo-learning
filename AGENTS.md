@@ -12,6 +12,8 @@ Review every implementation before handoff, even without a PR. For review-only r
 
 ## When to use skills
 
+Use relevant skills defined in this repository. Use personal or machine-local skills outside the repository only when the user requests them or governing instructions explicitly require them. Skip workflows that do not help with the task. If a required workflow changes the scope or adds an unexpected step, say so before starting it.
+
 - When asked to stress-test a plan, use `grilling`. For module boundaries, use `codebase-design`.
 - For features and bug fixes, use `tdd`: agree on the public interface to test, then take one behavior from failing to passing. Refactor during review.
 - When terminology changes or a decision needs recording, use `domain-modeling` and follow the domain docs below.
