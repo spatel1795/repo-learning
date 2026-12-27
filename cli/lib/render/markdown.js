@@ -16,8 +16,31 @@ renderer.link = function ({ href, tokens }) {
 };
 renderer.html = () => '';
 
-export function renderMarkdown(md) {
+function exampleRenderer(refs) {
+  return Object.assign(new marked.Renderer(), {
+    link: renderer.link,
+    html: renderer.html,
+    heading(heading) {
+      const html = marked.Renderer.prototype.heading.call(this, heading);
+      let ref;
+      for (const token of heading.tokens) {
+        if (token.type !== 'link' || !token.href.startsWith('ref:')) continue;
+        if (ref) return html;
+        ref = refs[token.href.slice(4)];
+      }
+      if (!ref) return html;
+
+      const lines = ref.snippets.map(({ line, text }) =>
+        `<span class="source-example-line"><span class="line-num">${line}</span><span>${escapeHtml(text)}</span></span>`,
+      ).join('\n');
+      const label = `${ref.path}, lines ${ref.start}–${ref.end}`;
+      return `${html}<pre class="code-snap source-example" tabindex="0" aria-label="${escapeHtml(label)}"><code>${lines}</code></pre>\n`;
+    },
+  });
+}
+
+export function renderMarkdown(md, refs) {
   if (!md?.trim()) return '';
-  const raw = marked.parse(md, { renderer, async: false });
+  const raw = marked.parse(md, { renderer: refs ? exampleRenderer(refs) : renderer, async: false });
   return sanitizeHtml(String(raw));
 }

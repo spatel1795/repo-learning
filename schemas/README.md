@@ -16,4 +16,6 @@ Rules a schema cannot express (exactly one root cause, a layer that exists in `m
 
 `lessons/<id>.md` holds the prose in stages: an optional `## Learn`, an optional `## Practice` intro, and required `## Wrap up`. The practice steps come from `lessons/<id>.json`, in order. Prose cites code as `[text](ref:name)`, and bolds a glossary term (`**Term**`) where it introduces it.
 
+In Learn, a heading with one Ref link (for example `### 1. [The route](ref:create-loan)`) shows the cited excerpt underneath with its original Source line numbers. Links in prose open the Source panel without adding an inline block. Fenced examples do not have Source line numbers.
+
 A Ref is `{ "path", "lines": [first, last], "hash" }`: a repo-relative path, 1-based inclusive lines, and `sha256:` of those lines joined with `\n`.

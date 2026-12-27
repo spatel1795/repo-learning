@@ -189,9 +189,13 @@ test('block: lesson-structure', async () => {
 test('block: ref-undefined', async () => {
   const dir = await copyFixture();
   const md = await readFile(path.join(dir, 'lessons/what-it-does.md'), 'utf8');
-  await writeFile(path.join(dir, 'lessons/what-it-does.md'), `${md}\n[ghost](ref:missing-ref)\n`);
+  await writeFile(path.join(dir, 'lessons/what-it-does.md'), `${md}\n[ghost](ref:missing-ref) [inherited](ref:constructor)\n`);
   const report = await check(dir, { repo: REPO });
-  assert.ok(finding(report, 'ref-undefined', 'block'));
+  const undefinedRefs = report.findings.filter(f => f.rule === 'ref-undefined' && f.severity === 'block');
+  assert.deepEqual(new Set(undefinedRefs.map(f => f.message)), new Set([
+    'Ref "missing-ref" is cited but not defined in refs',
+    'Ref "constructor" is cited but not defined in refs',
+  ]));
 });
 
 test('block: step-ungraded', async () => {

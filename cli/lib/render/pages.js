@@ -117,7 +117,7 @@ ${shellChromeEnd(course)}
 export function renderLessonPage({ folder, lessonEntry, lessonRecord, refs, nav }) {
   const { course } = folder;
   const stages = parseLessonMarkdown(lessonRecord.md ?? '');
-  const learn = stages.learn ? renderMarkdown(stages.learn) : '';
+  const learn = renderMarkdown(stages.learn, refs);
   const practiceIntro = stages.practice ? renderMarkdown(stages.practice) : '';
   const wrapUp = stages.wrapUp ? renderMarkdown(stages.wrapUp) : '';
   const json = lessonRecord.json;

@@ -298,7 +298,7 @@ export async function check(courseDir, { repo }) {
 
 function checkRefDefined(lesson, name, file, step, add) {
   const refs = lesson.json?.refs ?? {};
-  if (!(name in refs)) {
+  if (!Object.hasOwn(refs, name)) {
     add('block', 'ref-undefined', file, `Ref "${name}" is cited but not defined in refs`, {
       lesson: lesson.id,
       ...(step ? { step } : {}),

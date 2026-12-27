@@ -16,7 +16,7 @@ Matches `schemas/lesson.schema.json` and `repolearn check`:
 | `## Practice` | No — optional intro prose only; graded steps live in `.json` |
 | `## Wrap up` | **Yes** — always include |
 
-Prose may cite Refs as `[text](ref:name)`. Introduce glossary terms with `**Term**` on first use.
+For each real Source example in Learn, put one Ref in its heading: `### 1. [The route](ref:create-loan)`. The build shows the cited lines and their original numbers below it. Cite a short range and follow it with one sentence about what to notice. Use `[text](ref:name)` in prose for supporting citations. Introduce glossary terms with `**Term**` on first use in course order. Show every Ref you cite.
 
 ## Lesson data (`lessons/<id>.json`)
 

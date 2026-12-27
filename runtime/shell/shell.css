@@ -380,6 +380,33 @@ a:focus-visible {
   font-size: 0.85em;
 }
 
+.source-example {
+  margin-top: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md :is(h3, h4, h5, h6):has(+ .source-example) {
+  margin-bottom: 0.5rem;
+}
+
+.source-example > code {
+  display: grid;
+  grid-template-columns: minmax(3ch, max-content) minmax(0, 1fr);
+  column-gap: 1ch;
+}
+
+.source-example-line {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+.source-example-line .line-num {
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .pr-diff {
   font-family: ui-monospace, monospace;
   font-size: 0.85em;
