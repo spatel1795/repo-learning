@@ -18,9 +18,19 @@ A course teaches a learner how to understand and work with an unfamiliar codebas
 
 **Style file**: the agreed patterns and feedback from reviewing the Sample lesson.
 
-**Pack**: optional guidance for teaching a particular topic, such as FastAPI.
+**Content library**: a collection of learner-facing explanations, examples, exercises and references reusable across courses.
+
+**Pack**: optional guidance for course authors on teaching a particular topic, such as FastAPI.
 
 ## Practice and reading
+
+**Intake**: what the learner tells us about their goals, past experience, available study time and desired depth. Unlike the **Diagnostic**, it describes their preferences and background, not what they have demonstrated.
+
+**Diagnostic**: an optional set of short challenges that helps a learner identify where they need support and check how their understanding changes over time.
+
+**Competency profile**: a picture of what a learner has demonstrated for each skill and under what conditions. It distinguishes skills where the learner may need support from skills not yet assessed.
+
+**Personal learning profile**: the learner’s portable record of goals, study preferences and skill evidence, distinguishing transferable evidence from evidence specific to a **Source**. Knowledge of the **Source**, **Lesson** progress and personal notes stay with the course.
 
 **Interaction**: a practice activity such as a bug hunt, layer sort, decision cards or PR review.
 
