@@ -17,6 +17,10 @@
   "scripts": {
     "test": "node --test",
     "lint": "eslint .",
+    "test:browser": "playwright test --project=chrome",
+    "test:browser:matrix": "playwright test --project=chrome --project=firefox --project=webkit",
+    "test:browser:storage": "playwright test --project=chrome --project=firefox --project=webkit storage-file-url.spec.js",
+    "test:browser:practice": "playwright test --project=chrome --project=firefox --project=webkit practice.spec.js",
     "ci": "npm run lint && npm test"
   },
   "files": [
@@ -27,11 +31,15 @@
     "schemas",
     "skills",
     "agents",
-    "evals",
+    "evals/*/prompt.md",
+    "evals/*/case.yaml",
+    "evals/*/graders/**",
+    "evals/*/fixtures/**",
     ".claude-plugin"
   ],
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.66.0",
     "eslint": "^9.39.5",
     "globals": "^17.15.0"
   },

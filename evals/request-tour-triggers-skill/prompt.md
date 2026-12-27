@@ -2,6 +2,7 @@
 schema_version: "1.1"
 name: request-tour-triggers-skill
 tags: [trigger, smoke]
+runs: 1
 max_turns: 5
 allowed_tools: [Skill]
 ---

@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var saved = (progress[lesson.id] && progress[lesson.id].steps) || {};
     return lesson.steps.filter(function (id) {
       var st = saved[id] && saved[id].status;
-      return st === 'correct' || st === 'correct_hinted' || st === 'done';
+      return st === 'correct' || st === 'correct_retry' || st === 'correct_hinted' || st === 'done';
     }).length;
   }
 

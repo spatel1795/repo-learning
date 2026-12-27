@@ -25,7 +25,10 @@ Prose may cite Refs as `[text](ref:name)`. Introduce glossary terms with `**Term
 
 **Evidence** (`evidence.kind`): `click-line` (ref slug + line + explanation), `find-file` (repo-relative path + explanation), or `order` (ordered items + explanation).
 
-**Bug hunt** (`interaction.type: bug-hunt`): `symptom`, `candidates` (each: ref, line, rootCause, why), optional `hints` (**at most two**). Exactly one `rootCause: true`. Wrong-choice explanations should challenge the misconception without disclosing the answer.
+**Bug hunt** (`interaction.type: bug-hunt`): `symptom`, `candidates` (each: ref, line, rootCause, why), optional `hints` (**at most two**). Exactly one `rootCause: true`.
+
+- **`why`**: answer key on Reveal only.
+- **`nudge`**: optional on wrong candidates; short misconception clue on failed Check. Never reuse or paraphrase `why`. Omit on the root-cause candidate.
 
 Other interactions: `layer-sort-map`, `decision-cards`, `pr-review` per `schemas/interactions/`.
 

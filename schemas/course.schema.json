@@ -19,7 +19,7 @@
         "name": { "$ref": "#/$defs/text" },
         "commit": {
           "type": "string",
-          "pattern": "^[0-9a-f]{7,40}$",
+          "pattern": "^[0-9a-f]{7,64}$",
           "description": "The repo commit the course was written against."
         }
       }

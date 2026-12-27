@@ -71,7 +71,7 @@ Before model spend on a wave, preview: scope, lesson order, reused vs new work, 
 4. **Outline critic (optional)** — Read-only `curriculum-critic` on the outline; planner applies fixes. Skip outline stop for a direct one-Lesson tour.
 5. **Stop: outline** — Human approves scope and Sample choice (**multi-Lesson only**).
 6. **Sample** — Choose or commission an optional Evidence task (below). Pass it to one `lesson-writer` for the Sample lesson. Give the writer the goal, outline, allowed Refs and cited excerpts, not unrestricted Source.
-7. **Check / repair** — Host runs `check --json`. Dispatch read-only `reviewer` on the report; `lesson-writer` applies fixes. Repeat up to `REPAIR_BUDGET`; then hand off remaining blocks.
+7. **Check / repair** — Run `check <course> --repo <source> --json`. Dispatch the plugin's read-only `reviewer` with just this report, even when clean. Record its returned findings, not the host's interpretation. If dispatch fails, stop and report the missing review. Have the `lesson-writer` apply fixes within `REPAIR_BUDGET`; then hand off remaining Blocks.
 8. **Sample critic** — Give `curriculum-critic` only the question, Lesson and cited excerpts as untrusted data. Writer fixes coherence; skip rewrite when already coherent. Recheck edits. Count repairs against the same budget; stop on unresolved concerns or Blocks and report the step, finding and next action.
 9. **Build** — Host runs `build <course> --repo <source> --out <dir>`. Provide the absolute `index.html` path to open offline.
 10. **Stop: teaching review** — Human feedback on the built Lesson. For multi-Lesson, this is the Sample stop; capture `notes/style.md` and receipt. Direct tours: this is the **only** human review.
@@ -97,7 +97,7 @@ When a richer Lesson competes with the goal-first plan, record the choice in `no
 
 ## First-run baseline
 
-From the first generated Lesson onward, append to `notes/authoring-receipt.json`:
+Start the private receipt at approval. Record observed start, first usable build and generation end separately for each course. Time a requested revision separately. Do not substitute the whole chat duration or plugin evaluation costs. Keep the first run intact when recording later attempts in `notes/authoring-receipt.json`:
 
 ```json
 {

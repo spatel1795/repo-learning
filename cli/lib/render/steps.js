@@ -209,7 +209,7 @@ export function interactionAnswer(step) {
     rootKey: `${root.ref}:${root.line}`,
     candidates: inter.data.candidates.map((c) => ({
       key: `${c.ref}:${c.line}`,
-      nudge: c.why,
+      nudge: c.nudge,
     })),
   };
 }

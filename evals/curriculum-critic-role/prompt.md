@@ -2,6 +2,7 @@
 schema_version: "1.1"
 name: curriculum-critic-role
 tags: [critic]
+runs: 1
 max_turns: 5
 allowed_tools: [Skill, Agent]
 disallowed_tools: [Bash, Write, Edit]

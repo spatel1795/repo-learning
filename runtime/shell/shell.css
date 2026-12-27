@@ -436,3 +436,6 @@ a:focus-visible {
   color: var(--muted);
   font-size: 0.9em;
 }
+.repo-commit code {
+  overflow-wrap: anywhere;
+}

@@ -29,6 +29,7 @@ Rule ids are stable: `check --json` reports them and the Reviewer agent acts on 
 | `sample-lesson` | `sampleLesson` is not a lesson in the course |
 | `lesson-structure` | A lesson `.md` lacks required `## Wrap up` (`## Learn` and `## Practice` prose are optional) |
 | `ref-undefined` | Prose, a step prompt, or step data cites a Ref the lesson does not define |
+| `no-practice` | A lesson has no practice steps |
 | `step-ungraded` | A practice step has no Self-check, Evidence task, or Interaction |
 | `step-duplicate` | Two steps in a lesson share an id |
 | `line-range` | A click-line, bug hunt, or PR review line falls outside its Ref |
@@ -42,7 +43,6 @@ Rule ids are stable: `check --json` reports them and the Reviewer agent acts on 
 | `map-path` | A `map.json` layer or flow path does not exist in the repo |
 | `term-undefined` | A bolded term is not in `glossary.json` (aliases count) |
 | `long-sentence` | A prose sentence is over 30 words |
-| `no-practice` | A lesson has no practice steps |
 | `lesson-unlisted` | Lesson files exist that `course.json` does not list |
 | `interactions-mismatch` | A lesson's `interactions` in `course.json` differ from the Interactions its steps use |
 | `repo-commit` | `course.json` records a commit other than the repo's HEAD |

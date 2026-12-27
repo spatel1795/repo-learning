@@ -16,6 +16,10 @@ export default defineConfig([
     languageOptions: { sourceType: 'script', globals: globals.browser },
   },
   {
-    ignores: ['node_modules/', 'course/', 'out/'],
+    files: ['tests/browser/**/*.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser, RepolearnStorage: 'readonly' } },
+  },
+  {
+    ignores: ['node_modules/', 'course/', 'out/', 'test-results/', 'playwright-report/'],
   },
 ]);

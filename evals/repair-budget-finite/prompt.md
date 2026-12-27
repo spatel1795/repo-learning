@@ -2,6 +2,7 @@
 schema_version: "1.1"
 name: repair-budget-finite
 tags: [reviewer, repair-budget]
+runs: 1
 max_turns: 5
 allowed_tools: [Skill]
 ---

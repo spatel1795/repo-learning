@@ -33,7 +33,7 @@ The skill writes a **CourseFolder**. `repolearn check` validates it against the 
 | `skills/repo-learning/` | Direct tour and multi-Lesson workflows |
 | `agents/` | Exploration, planning, writing, assessment design, curriculum critique and CLI review |
 | `cli/` | `repolearn init / check / build / cite` |
-| `evals/` | Plugin eval cases (triggers, privacy, repair budget) |
+| `evals/` | Plugin eval cases (triggers, privacy cancel/restrict, repair budget, critic, goal vs richer lesson) |
 | `schemas/` | JSON Schemas for the CourseFolder |
 | `runtime/` | Browser code copied into every site: `shell/`, `interactions/`, `self-check/` |
 | `examples/` | `sample-repo` (original FastAPI app) and `sample-course` (hand-written fixture) |
@@ -64,7 +64,19 @@ claude --plugin-dir "$(pwd)"
 
 Confirm or narrow the proposed scope before exploration, or cancel. If the skill does not start, invoke `/repo-learning:repo-learning` with your request. Review the built Lesson once by opening its `index.html` in a browser. Multi-Lesson courses also have an outline review. If a role lacks permission, stop and review the host permissions for the named destination before resuming; don't reinitialize an existing course.
 
-See the [integrated trial](docs/first-trial.md) and [offline browser checks](runtime/docs/practice-file-url.md). `bash evals/integrated-run.sh` prints example commands. Do not overwrite `examples/sample-course/`.
+**Plugin evals** (`claude plugin eval . --ablation none --trust-plugin --no-publish` in this repo; uses model usage). Cases cover positive/negative triggers, privacy **cancel** and **restrict**, finite repair budget with an unresolved Block, Curriculum critic, and choosing the primary goal over a richer Lesson. Privacy cases use `evals/**/fixtures/`, not `examples/sample-repo`. Results stay local under `evals/results/` (gitignored).
+
+See the [integrated trial](docs/first-trial.md) and [offline browser checks](runtime/docs/practice-file-url.md).
+
+**Browser tests** (`npm run test:browser`; system Chrome, not in `npm run ci`): by default, specs for plugin-generated courses under `out/generated-tour` and `out/generated-parcel` **skip** when those builds are missing—only the hand-authored **practice control** course and shared storage specs run. For a mandatory integrated trial (#18/#19), build both generated outputs first, then:
+
+```sh
+REQUIRE_GENERATED=1 npm run test:browser
+```
+
+`REQUIRE_GENERATED=1` is enforced only in `tests/browser/generated-build.js` (both tour and parcel lesson paths must exist). Override paths with `GENERATED_COURSE_OUT`, `GENERATED_PARCEL_OUT`, and `GENERATED_LESSON` (tour lesson id). In a fresh clone, run `bash evals/integrated-run.sh` for scaffold/build command lines—that script is checkout handoff only and is not shipped in the npm package.
+
+Do not overwrite `examples/sample-course/`.
 
 ## Publishing
 

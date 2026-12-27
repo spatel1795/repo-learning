@@ -141,3 +141,15 @@ test('a not-yet-existing out dir reached through a symlink into the repo is refu
   await assert.rejects(() => build(FIXTURE_COURSE, { repo, out }), /inside, contain, or equal the repo/);
   await assert.rejects(() => access(path.join(repo, 'site')));
 });
+
+test('offline pages forbid connections and omit directives ignored in meta policies', async () => {
+  const out = await mkdtemp(path.join(os.tmpdir(), 'repolearn-policy-'));
+  const result = await build(FIXTURE_COURSE, { repo: FIXTURE_REPO, out });
+  assert.equal(result.ok, true);
+  for (const file of result.files.filter(name => name.endsWith('.html'))) {
+    const html = await readFile(path.join(out, file), 'utf8');
+    const policy = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/i)?.[1];
+    assert.match(policy, /connect-src 'none'/, file);
+    assert.doesNotMatch(policy, /frame-ancestors/, file);
+  }
+});

@@ -25,8 +25,12 @@
     var resume = RepolearnStorage.getResume(lessonId);
     el.querySelectorAll('input, button, summary').forEach(function (control, i) {
       control.id = 'hunt-' + stepId + '-' + i;
-      control.addEventListener('focus', function () {
+      function remember() {
         RepolearnStorage.setResume(lessonId, control.id);
+      }
+      control.addEventListener('focus', remember);
+      control.addEventListener('click', function () {
+        if (document.activeElement !== control) remember();
       });
     });
     el.querySelectorAll('input[type=radio]').forEach(function (radio) {
@@ -61,10 +65,11 @@
         if (state.selection === answer.rootKey) {
           state.feedback = 'correct';
           if (!state.revealed && !state.success) {
-            state.success = state.usedHint || state.firstSubmission !== answer.rootKey ? 'correct_hinted' : 'correct';
+            var retried = state.firstSubmission !== answer.rootKey;
+            state.success = state.usedHint ? 'correct_hinted' : retried ? 'correct_retry' : 'correct';
           }
         } else {
-          state.feedback = candidate.nudge;
+          state.feedback = candidate.nudge || 'Trace the inputs to this line. Is the value already wrong when it arrives?';
         }
       }
       feedback();

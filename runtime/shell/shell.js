@@ -1,7 +1,5 @@
 /* global RepolearnStorage */
 (function () {
-  var reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
   function pageData() {
     var el = document.getElementById('page-data');
     if (!el) return null;
@@ -236,10 +234,8 @@
     panel.hidden = false;
     document.body.classList.add('code-panel-open');
     var marked = markerLine != null ? bodyEl.querySelector('.code-line-marker') : null;
-    if (marked && !window.RepolearnShell.reducedMotion) {
-      marked.scrollIntoView({ block: 'center' });
-    }
     bodyEl.focus();
+    if (marked) marked.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
 
   function closeCodePanel() {
@@ -256,7 +252,8 @@
       var btn = ev.target.closest('[data-ref]');
       if (!btn) return;
       ev.preventDefault();
-      openCodePanel(btn.dataset.ref, refs, { line: Number(btn.dataset.line), returnFocus: btn });
+      var line = btn.dataset.line ? Number(btn.dataset.line) : undefined;
+      openCodePanel(btn.dataset.ref, refs, { line: line, returnFocus: btn });
     });
     var close = document.getElementById('code-panel-close');
     if (close) close.addEventListener('click', closeCodePanel);
@@ -327,6 +324,5 @@
     wireCodePanel: wireCodePanel,
     openCodePanel: openCodePanel,
     mountNotes: mountNotes,
-    reducedMotion: reducedMotion,
   };
 })();

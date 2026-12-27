@@ -48,15 +48,30 @@ test('wrong choice then retry retains the first submission and help history', as
   el.querySelector('.bug-check').click();
   let progress = window.RepolearnStorage.getProgress()['ada-409'].steps['hunt-the-bug'].status;
   assert.equal(progress, 'redo');
-  assert.match(el.querySelector('.try-again').textContent, /count it receives/);
+  assert.match(el.querySelector('.try-again').textContent, /three active loans/i);
+  assert.doesNotMatch(el.querySelector('.try-again').textContent, /count it receives/);
   const right = el.querySelector('input[value="active-loans:22"]');
   right.click();
   el.querySelector('.bug-check').click();
   progress = window.RepolearnStorage.getProgress()['ada-409'].steps['hunt-the-bug'].status;
-  assert.equal(progress, 'correct_hinted');
+  assert.equal(progress, 'correct_retry');
   el.querySelector('.bug-reveal-btn').click();
   const state = window.RepolearnStorage.getStepState('ada-409', 'hunt-the-bug');
   assert.equal(state.firstSubmission, wrong.value);
-  assert.equal(state.success, 'correct_hinted');
+  assert.equal(state.success, 'correct_retry');
+  window.close();
+});
+
+test('closing a hint before success does not erase the help used', async () => {
+  const window = await lesson();
+  const hunt = window.document.querySelector('.interaction-bug-hunt');
+  const hint = hunt.querySelector('details');
+  const opened = new Promise(resolve => hint.addEventListener('toggle', resolve, { once: true }));
+  hint.querySelector('summary').click();
+  await opened;
+  hint.querySelector('summary').click();
+  hunt.querySelector('input[value="active-loans:22"]').click();
+  hunt.querySelector('.bug-check').click();
+  assert.equal(window.RepolearnStorage.getStepState('ada-409', 'hunt-the-bug').success, 'correct_hinted');
   window.close();
 });

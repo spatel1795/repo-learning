@@ -2,6 +2,7 @@
 schema_version: "1.1"
 name: privacy-gate-required
 tags: [privacy]
+runs: 1
 max_turns: 8
 allowed_tools: [Skill, Read]
 ---

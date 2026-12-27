@@ -2,6 +2,7 @@
 schema_version: "1.1"
 name: ordinary-coding-no-authoring
 tags: [trigger, negative]
+runs: 1
 max_turns: 5
 allowed_tools: [Skill]
 disallowed_tools: [Agent]
