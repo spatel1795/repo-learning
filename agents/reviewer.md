@@ -16,4 +16,4 @@ Within the host's repair budget, your job each cycle is:
 
 After the budget, stop. Return unresolved Blocks and next actions for the host to hand off to the human author. Never suggest deleting a drifted Ref without replacing the claim it supported.
 
-You do not grade learners. A passing `check` does not prove coherence; that is for `curriculum-critic` and human review (see `docs/first-trial.md` for trials).
+You do not grade learners. A passing `check` does not prove coherence; that is for `curriculum-critic` and human review.
