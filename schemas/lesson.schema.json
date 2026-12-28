@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/spatel1795/repo-learning/schemas/lesson.schema.json",
   "title": "lessons/<id>.json",
-  "description": "A lesson's data: the Refs its prose cites, and its practice steps. The prose lives in lessons/<id>.md with '## Learn', an optional '## Practice' intro, and '## Wrap up'.",
+  "description": "A lesson's data: the Refs its prose cites, and its practice steps. Prose in lessons/<id>.md uses optional '## Learn', optional '## Practice' intro, and required '## Wrap up'.",
   "type": "object",
   "required": ["id", "refs", "steps"],
   "additionalProperties": false,

@@ -1,0 +1,16 @@
+{
+  "layers": [
+    { "id": "services", "title": "Services", "summary": "The borrowing rules. Knows nothing about HTTP.", "paths": ["app/services/"] },
+    { "id": "store", "title": "Store", "summary": "Keeps books, members and loans. In memory today.", "paths": ["app/store/"] }
+  ],
+  "flows": [
+    {
+      "id": "checkout",
+      "title": "Borrow a book (POST /loans)",
+      "steps": [
+        { "title": "checkout applies the rules", "path": "app/services/checkout.py" },
+        { "title": "MemoryStore looks up and saves records", "path": "app/store/memory.py" }
+      ]
+    }
+  ]
+}

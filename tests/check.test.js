@@ -189,9 +189,13 @@ test('block: lesson-structure', async () => {
 test('block: ref-undefined', async () => {
   const dir = await copyFixture();
   const md = await readFile(path.join(dir, 'lessons/what-it-does.md'), 'utf8');
-  await writeFile(path.join(dir, 'lessons/what-it-does.md'), `${md}\n[ghost](ref:missing-ref)\n`);
+  await writeFile(path.join(dir, 'lessons/what-it-does.md'), `${md}\n[ghost](ref:missing-ref) [inherited](ref:constructor)\n`);
   const report = await check(dir, { repo: REPO });
-  assert.ok(finding(report, 'ref-undefined', 'block'));
+  const undefinedRefs = report.findings.filter(f => f.rule === 'ref-undefined' && f.severity === 'block');
+  assert.deepEqual(new Set(undefinedRefs.map(f => f.message)), new Set([
+    'Ref "missing-ref" is cited but not defined in refs',
+    'Ref "constructor" is cited but not defined in refs',
+  ]));
 });
 
 test('block: step-ungraded', async () => {
@@ -271,13 +275,13 @@ test('warn: long-sentence', async () => {
   assert.ok(finding(report, 'long-sentence', 'warn'));
 });
 
-test('warn: no-practice', async () => {
+test('block: no-practice', async () => {
   const dir = await copyFixture();
   const lesson = JSON.parse(await readFile(path.join(dir, 'lessons/what-it-does.json'), 'utf8'));
   lesson.steps = [];
   await writeFile(path.join(dir, 'lessons/what-it-does.json'), JSON.stringify(lesson, null, 2));
   const report = await check(dir, { repo: REPO });
-  assert.ok(finding(report, 'no-practice', 'warn'));
+  assert.ok(finding(report, 'no-practice', 'block'));
 });
 
 test('warn: lesson-unlisted', async () => {
@@ -308,4 +312,53 @@ test('warn: repo-commit', async () => {
   await writeFile(path.join(dir, 'course.json'), JSON.stringify(course, null, 2));
   const report = await check(dir, { repo: REPO });
   assert.ok(finding(report, 'repo-commit', 'warn'));
+});
+
+test('warn: ref-unused names a Ref the learner never reaches', async () => {
+  const dir = await copyFixture();
+  const file = path.join(dir, 'lessons/what-it-does.json');
+  const lesson = JSON.parse(await readFile(file, 'utf8'));
+  lesson.refs.spare = lesson.refs.entrypoint;
+  await writeFile(file, JSON.stringify(lesson, null, 2));
+  const report = await check(dir, { repo: REPO });
+  const unused = report.findings.filter((f) => f.rule === 'ref-unused');
+  assert.deepEqual(unused.map((f) => [f.severity, f.message]), [['warn', 'Ref "spare" is never shown to the learner']]);
+});
+
+test('a Ref cited in a self-check expert answer is shown, and must be defined', async () => {
+  const dir = await copyFixture();
+  const file = path.join(dir, 'lessons/what-it-does.json');
+  const lesson = JSON.parse(await readFile(file, 'utf8'));
+  lesson.refs.spare = lesson.refs.entrypoint;
+  lesson.steps.find((s) => s.id === 'swap-the-store').selfCheck.expertAnswer +=
+    ' See [the entry point](ref:spare) and [a ghost](ref:ghost).';
+  await writeFile(file, JSON.stringify(lesson, null, 2));
+  const report = await check(dir, { repo: REPO });
+  assert.equal(report.findings.filter((f) => f.rule === 'ref-unused').length, 0);
+  assert.deepEqual(report.findings.filter((f) => f.rule === 'ref-undefined').map((f) => [f.severity, f.step, f.message]), [
+    ['block', 'swap-the-store', 'Ref "ghost" is cited but not defined in refs'],
+  ]);
+});
+
+test('warn: term-unintroduced when no lesson so far bolds a glossary term it uses', async () => {
+  const dir = await copyFixture();
+  const file = path.join(dir, 'lessons/what-it-does.md');
+  const md = await readFile(file, 'utf8');
+  await writeFile(file, md.replace('The **Store** keeps', 'The store keeps'));
+  const report = await check(dir, { repo: REPO });
+  const hits = report.findings.filter((f) => f.rule === 'term-unintroduced');
+  const message = 'Glossary term "Store" is used before any lesson introduces it as **Store**';
+  assert.deepEqual(new Set(hits.map((f) => [f.severity, f.lesson, f.message].join('|'))), new Set([
+    `warn|what-it-does|${message}`,
+    `warn|checkout-flow|${message}`,
+  ]));
+});
+
+test('term-unintroduced accepts a term introduced by an earlier lesson', async () => {
+  const dir = await copyFixture();
+  const course = JSON.parse(await readFile(path.join(dir, 'course.json'), 'utf8'));
+  const ids = course.parts.flatMap((p) => p.lessons.map((l) => l.id));
+  assert.deepEqual(ids, ['what-it-does', 'checkout-flow']);
+  const report = await check(dir, { repo: REPO });
+  assert.equal(report.findings.filter((f) => f.rule === 'term-unintroduced').length, 0);
 });

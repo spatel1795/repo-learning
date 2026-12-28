@@ -1,8 +1,16 @@
+import { collectMdRefNames, stepMarkdown } from './prose.js';
+
 export function checkInteractionData(type, data, layerIds, refs, add) {
   if (type === 'bug-hunt') {
     const roots = (data.candidates ?? []).filter((c) => c.rootCause);
     if (roots.length !== 1) {
       add(`bug hunt must have exactly one root cause (found ${roots.length})`);
+    }
+    const lines = new Set();
+    for (const candidate of data.candidates ?? []) {
+      const key = `${refs[candidate.ref]?.path}:${candidate.line}`;
+      if (lines.has(key)) add('bug hunt candidates must identify distinct Source lines');
+      lines.add(key);
     }
     return;
   }
@@ -41,6 +49,15 @@ export function interactionRefNames(type, data) {
     names.push(data.ref);
   }
   return names;
+}
+
+/** Every Ref a step shows: links in its Markdown, its click-line target and its Interaction's Refs. */
+export function stepRefNames(step) {
+  return [
+    ...stepMarkdown(step).flatMap(collectMdRefNames),
+    ...(step.evidence?.ref ? [step.evidence.ref] : []),
+    ...(step.interaction ? interactionRefNames(step.interaction.type, step.interaction.data) : []),
+  ];
 }
 
 export function checkLineRanges(step, refs, add) {

@@ -1,0 +1,21 @@
+{
+  "id": "practice-control-ada409",
+  "title": "Practice control: Ada's 409",
+  "description": "Hand-authored control course for the bug-hunt interaction (#18). Opens on Practice; Learn is optional elsewhere.",
+  "repo": { "name": "library-checkout" },
+  "sampleLesson": "ada-409",
+  "parts": [
+    {
+      "id": "practice",
+      "title": "Bug hunt control",
+      "lessons": [
+        {
+          "id": "ada-409",
+          "title": "Ada still gets a 409",
+          "objective": "Find the root cause when a member who returned every book is refused a new loan.",
+          "interactions": ["bug-hunt"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,5 @@
 /* global RepolearnStorage */
 (function () {
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   function pageData() {
     var el = document.getElementById('page-data');
     if (!el) return null;
@@ -167,13 +165,30 @@
       a.click();
     });
 
+    var warn = document.createElement('p');
+    warn.className = 'storage-warn';
+    warn.setAttribute('role', 'status');
+    host.appendChild(warn);
+    function updateWarning() {
+      warn.hidden = !RepolearnStorage.needsStorageNotice();
+      warn.textContent = RepolearnStorage.storageWarningMessage();
+    }
+    updateWarning();
+    window.addEventListener('storage-unavailable', updateWarning);
+
     document.getElementById('import-backup').addEventListener('change', function (ev) {
       var file = ev.target.files && ev.target.files[0];
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function () {
         try {
+          if (RepolearnStorage.storageMode() === 'denied') {
+            throw new Error('Enable storage or free space and reopen this page before importing. Export current work first.');
+          }
           RepolearnStorage.importBackup(JSON.parse(String(reader.result)));
+          if (RepolearnStorage.storageMode() === 'denied') {
+            throw new Error('Storage filled during import. Keep the backup and retry after freeing space.');
+          }
           window.location.reload();
         } catch (err) {
           window.alert(err.message || 'Import failed.');
@@ -183,18 +198,29 @@
     });
   }
 
-  function openCodePanel(refName, refs) {
+  var panelReturnFocus = null;
+
+  function openCodePanel(refName, refs, options) {
     var panel = document.getElementById('code-panel');
     var titleEl = document.getElementById('code-panel-title');
     var bodyEl = document.getElementById('code-panel-body');
     if (!panel || !titleEl || !bodyEl) return;
     var ref = refs[refName];
     if (!ref) return;
+    options = options || {};
+    if (options.returnFocus) panelReturnFocus = options.returnFocus;
+    else panelReturnFocus = document.activeElement;
+    var question = document.getElementById('code-question');
+    var step = panelReturnFocus?.closest('.practice-step');
+    question.textContent = step?.querySelector('.step-prompt')?.textContent.trim() || '';
+    question.hidden = !question.textContent;
     titleEl.textContent = ref.path;
     bodyEl.textContent = '';
+    var markerLine = options.line;
     ref.snippets.forEach(function (s) {
       var line = document.createElement('div');
       line.className = 'code-line';
+      if (markerLine != null && s.line === markerLine) line.classList.add('code-line-marker');
       line.setAttribute('data-line', String(s.line));
       var num = document.createElement('span');
       num.className = 'line-num';
@@ -206,25 +232,28 @@
       bodyEl.appendChild(line);
     });
     panel.hidden = false;
+    document.body.classList.add('code-panel-open');
+    var marked = markerLine != null ? bodyEl.querySelector('.code-line-marker') : null;
     bodyEl.focus();
+    if (marked) marked.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
 
   function closeCodePanel() {
     var panel = document.getElementById('code-panel');
     if (panel) panel.hidden = true;
+    document.body.classList.remove('code-panel-open');
+    var target = panelReturnFocus;
+    panelReturnFocus = null;
+    if (target && target.isConnected) target.focus();
   }
 
   function wireCodePanel(refs) {
     document.addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-ref]');
       if (!btn) return;
-      if (btn.classList.contains('ref-link') || btn.hasAttribute('data-ref')) {
-        var name = btn.getAttribute('data-ref');
-        if (name) {
-          ev.preventDefault();
-          openCodePanel(name, refs);
-        }
-      }
+      ev.preventDefault();
+      var line = btn.dataset.line ? Number(btn.dataset.line) : undefined;
+      openCodePanel(btn.dataset.ref, refs, { line: line, returnFocus: btn });
     });
     var close = document.getElementById('code-panel-close');
     if (close) close.addEventListener('click', closeCodePanel);
@@ -295,6 +324,5 @@
     wireCodePanel: wireCodePanel,
     openCodePanel: openCodePanel,
     mountNotes: mountNotes,
-    reducedMotion: reducedMotion,
   };
 })();

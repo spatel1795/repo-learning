@@ -32,3 +32,4 @@ export function scanTextForSecret(text) {
 export function scanLinesForSecret(lines) {
   return scanTextForSecret(lines.join('\n'));
 }
+

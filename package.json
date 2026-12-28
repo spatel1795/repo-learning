@@ -17,18 +17,30 @@
   "scripts": {
     "test": "node --test",
     "lint": "eslint .",
-    "ci": "npm run lint && npm test"
+    "test:browser": "playwright test --project=chrome",
+    "test:browser:matrix": "playwright test --project=chrome --project=firefox --project=webkit",
+    "test:browser:storage": "playwright test --project=chrome --project=firefox --project=webkit storage-file-url.spec.js",
+    "test:browser:practice": "playwright test --project=chrome --project=firefox --project=webkit practice.spec.js",
+    "ci": "npm run lint && npm test",
+    "eval:critic": "mkdir -p evals/results && claude plugin eval . --tag critic --ablation none --trust-plugin --no-publish --threshold 0 --json evals/results/critic.json && node evals/pass-rate.js evals/results/critic.json"
   },
   "files": [
     "cli",
-    "runtime",
+    "runtime/shell",
+    "runtime/interactions",
+    "runtime/self-check",
     "schemas",
     "skills",
     "agents",
+    "evals/*/prompt.md",
+    "evals/*/case.yaml",
+    "evals/*/graders/**",
+    "evals/*/fixtures/**",
     ".claude-plugin"
   ],
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.66.0",
     "eslint": "^9.39.5",
     "globals": "^17.15.0"
   },

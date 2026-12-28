@@ -8,94 +8,179 @@
     return 'repolearn:' + courseId() + ':' + suffix;
   }
 
-  function readJson(key, fallback) {
+  var storageMode = null;
+
+  function probeStorage() {
+    if (storageMode != null) return storageMode;
     try {
-      var raw = localStorage.getItem(key);
-      if (!raw) return fallback;
-      return JSON.parse(raw);
+      var key = ns('__probe');
+      localStorage.setItem(key, '1');
+      localStorage.removeItem(key);
+      storageMode =
+        typeof location !== 'undefined' && location.protocol === 'file:' ? 'isolated' : 'full';
+    } catch (_e) {
+      storageMode = 'denied';
+    }
+    return storageMode;
+  }
+
+  var unsaved = new Map();
+
+  function readRaw(key) {
+    if (unsaved.has(key)) return unsaved.get(key);
+    try {
+      return localStorage.getItem(key);
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function writeRaw(key, raw) {
+    if (probeStorage() !== 'denied') {
+      try {
+        if (raw === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, raw);
+        return;
+      } catch (_e) {
+        storageMode = 'denied';
+        window.dispatchEvent(new Event('storage-unavailable'));
+      }
+    }
+    unsaved.set(key, raw);
+  }
+
+  function storageWarningMessage() {
+    var mode = probeStorage();
+    if (mode === 'denied') {
+      return 'This browser blocked saving progress on this page. Export a backup before you leave (it includes this tab’s work), or allow storage for offline file pages.';
+    }
+    if (mode === 'isolated') {
+      return 'Opened from disk: progress may not carry between course pages. Export a backup before switching lessons or opening home, then import on the next page.';
+    }
+    return '';
+  }
+
+  function readJsonSafe(key, fallback) {
+    try {
+      return JSON.parse(readRaw(key)) ?? fallback;
     } catch (_e) {
       return fallback;
     }
   }
 
-  function writeJson(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+  function writeJsonSafe(key, value) {
+    writeRaw(key, JSON.stringify(value));
   }
 
   window.RepolearnStorage = {
     courseId: courseId,
+    storageMode: probeStorage,
+    needsStorageNotice: function () {
+      return probeStorage() !== 'full';
+    },
+    storageWarningMessage: storageWarningMessage,
     getTheme: function () {
-      return localStorage.getItem(ns('theme'));
+      return readRaw(ns('theme'));
     },
     setTheme: function (value) {
-      if (value) localStorage.setItem(ns('theme'), value);
-      else localStorage.removeItem(ns('theme'));
+      writeRaw(ns('theme'), value);
     },
     getTextSize: function () {
-      return localStorage.getItem(ns('textSize')) || 'md';
+      return readRaw(ns('textSize')) || 'md';
     },
     setTextSize: function (value) {
-      localStorage.setItem(ns('textSize'), value);
+      writeRaw(ns('textSize'), value);
     },
     getBeeline: function () {
-      return localStorage.getItem(ns('beeline')) === '1';
+      return readRaw(ns('beeline')) === '1';
     },
     setBeeline: function (on) {
-      localStorage.setItem(ns('beeline'), on ? '1' : '0');
+      writeRaw(ns('beeline'), on ? '1' : '0');
     },
     getProgress: function () {
-      return readJson(ns('progress'), {});
+      return readJsonSafe(ns('progress'), {});
     },
     setStepResult: function (lessonId, stepId, status) {
-      var progress = readJson(ns('progress'), {});
+      var progress = readJsonSafe(ns('progress'), {});
       if (!progress[lessonId]) progress[lessonId] = { steps: {} };
       if (!progress[lessonId].steps) progress[lessonId].steps = {};
-      progress[lessonId].steps[stepId] = { status: status };
-      writeJson(ns('progress'), progress);
+      var prev = progress[lessonId].steps[stepId] || {};
+      progress[lessonId].steps[stepId] = Object.assign({}, prev, { status: status });
+      writeJsonSafe(ns('progress'), progress);
+    },
+    getStepState: function (lessonId, stepId) {
+      var data = readJsonSafe(ns('stepState'), {});
+      return (data[lessonId] && data[lessonId][stepId]) || null;
+    },
+    setStepState: function (lessonId, stepId, state) {
+      var data = readJsonSafe(ns('stepState'), {});
+      if (!data[lessonId]) data[lessonId] = {};
+      data[lessonId][stepId] = state;
+      writeJsonSafe(ns('stepState'), data);
     },
     getSelfCheckAnswer: function (lessonId, stepId) {
-      var data = readJson(ns('selfcheck'), {});
+      var data = readJsonSafe(ns('selfcheck'), {});
       return (data[lessonId] && data[lessonId][stepId]) || '';
     },
     setSelfCheckAnswer: function (lessonId, stepId, text) {
-      var data = readJson(ns('selfcheck'), {});
+      var data = readJsonSafe(ns('selfcheck'), {});
       if (!data[lessonId]) data[lessonId] = {};
       data[lessonId][stepId] = text;
-      writeJson(ns('selfcheck'), data);
+      writeJsonSafe(ns('selfcheck'), data);
     },
     getSelfCheckChecked: function (lessonId, stepId) {
-      var data = readJson(ns('checklist'), {});
+      var data = readJsonSafe(ns('checklist'), {});
       return (data[lessonId] && data[lessonId][stepId]) || [];
     },
     setSelfCheckChecked: function (lessonId, stepId, indices) {
-      var data = readJson(ns('checklist'), {});
+      var data = readJsonSafe(ns('checklist'), {});
       if (!data[lessonId]) data[lessonId] = {};
       data[lessonId][stepId] = indices;
-      writeJson(ns('checklist'), data);
+      writeJsonSafe(ns('checklist'), data);
     },
     getNotes: function (lessonId) {
-      var data = readJson(ns('notes'), {});
+      var data = readJsonSafe(ns('notes'), {});
       return data[lessonId] || '';
     },
     setNotes: function (lessonId, text) {
-      var data = readJson(ns('notes'), {});
+      var data = readJsonSafe(ns('notes'), {});
       data[lessonId] = text;
-      writeJson(ns('notes'), data);
+      writeJsonSafe(ns('notes'), data);
     },
     getHighlights: function (lessonId) {
-      var data = readJson(ns('highlights'), {});
+      var data = readJsonSafe(ns('highlights'), {});
       return data[lessonId] || [];
     },
     setHighlights: function (lessonId, list) {
-      var data = readJson(ns('highlights'), {});
+      var data = readJsonSafe(ns('highlights'), {});
       data[lessonId] = list;
-      writeJson(ns('highlights'), data);
+      writeJsonSafe(ns('highlights'), data);
+    },
+    getResume: function (lessonId) {
+      var data = readJsonSafe(ns('resume'), {});
+      return data[lessonId] || '';
+    },
+    setResume: function (lessonId, controlId) {
+      var data = readJsonSafe(ns('resume'), {});
+      data[lessonId] = controlId;
+      writeJsonSafe(ns('resume'), data);
     },
     exportBackup: function () {
-      var suffixes = ['theme', 'textSize', 'beeline', 'progress', 'selfcheck', 'checklist', 'notes', 'highlights'];
+      var suffixes = [
+        'theme',
+        'textSize',
+        'beeline',
+        'progress',
+        'stepState',
+        'selfcheck',
+        'checklist',
+        'notes',
+        'highlights',
+        'resume',
+      ];
       var out = { courseId: courseId(), version: 1, data: {} };
       suffixes.forEach(function (s) {
-        var raw = localStorage.getItem(ns(s));
+        var raw = readRaw(ns(s));
         if (raw == null) return;
         try {
           out.data[s] = JSON.parse(raw);
@@ -112,7 +197,7 @@
       var data = payload.data || {};
       Object.keys(data).forEach(function (s) {
         var v = data[s];
-        localStorage.setItem(ns(s), typeof v === 'string' ? v : JSON.stringify(v));
+        writeRaw(ns(s), typeof v === 'string' ? v : JSON.stringify(v));
       });
     },
   };

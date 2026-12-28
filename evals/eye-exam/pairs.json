@@ -1,0 +1,352 @@
+{
+  "reader": "A knowledge worker who builds software with AI tools and reads code without formal training. Pick the passage you would follow.",
+  "answers": [
+    "1",
+    "2",
+    "no-difference",
+    "both-bad"
+  ],
+  "pairs": [
+    {
+      "id": "A-story-first",
+      "round": "A",
+      "item": "story-first",
+      "source": "checkout Learn opening",
+      "context": "Lesson: Ada's 409. This is the start of Learn.",
+      "passages": {
+        "1": "The route calls checkout. Checkout's guard trusts the store's list. The 409 tells you the guard refused the request.",
+        "2": "Ada returned all three books she had borrowed. When she tries to borrow another, the app still refuses her, as if she had three out. The route calls checkout. Checkout's guard trusts the store's list. The 409 tells you the guard refused the request."
+      },
+      "fixed": "2",
+      "verdict": "2",
+      "note": "2 is better, but the second part should be done in a more natural human flow or if you want to be short, use >> to seperate the steps"
+    },
+    {
+      "id": "A-concept-before-quiz",
+      "round": "A",
+      "item": "concept-keep-discovery",
+      "source": "parcel Learn example 3",
+      "context": "Lesson: why 501 g costs the same as 500 g. The rate card says $4 per started 500 g.",
+      "code": "function postage(grams: number, express: boolean) {\n  const units = Math.floor(grams / 500);\n  return Math.max(1, units) * 4 + (express ? 3 : 0);\n}",
+      "passages": {
+        "1": "Line 4 counts how many 500 g units to charge, and line 5 charges $4 each. `Math.floor` rounds down, so 501 ÷ 500 = 1.002 becomes 1 unit. The rate card's “started” 500 g rounds up instead: 501 g is 2 units.",
+        "2": "Line 4 counts how many 500 g units to charge, and line 5 charges $4 each."
+      },
+      "fixed": "1",
+      "verdict": "1",
+      "note": "1 is slightly better since its actually useful but the end  got a litte distracted"
+    },
+    {
+      "id": "A-shown-lines",
+      "round": "A",
+      "item": "show-only-lines-that-matter",
+      "source": "parcel Learn example 4",
+      "context": "Lesson: why 501 g costs the same as 500 g. You have just seen how postage() works out the price.",
+      "code": "} else {\n  console.log(`Postage: $${postage(grams, values.express)}`);\n}",
+      "passages": {
+        "1": "This prints what `postage()` returns.",
+        "2": "This prints what `postage()` returns. The first `$` is a plain dollar sign; `${…}` drops in the value."
+      },
+      "fixed": "2",
+      "verdict": "2",
+      "note": null
+    },
+    {
+      "id": "A-terms-defined",
+      "round": "A",
+      "item": "terms-with-role",
+      "source": "checkout bug hunt symptom",
+      "context": "Lesson: Ada's 409. Practice, bug hunt symptom.",
+      "passages": {
+        "1": "Ada returned all three books. Her next checkout still gets a 409, the code a web server sends when it refuses a request that conflicts with its data.",
+        "2": "Ada returned all three books. Her next checkout still gets a 409."
+      },
+      "fixed": "1",
+      "verdict": "1",
+      "note": "I didn't know what 409 was or its importance in the practice"
+    },
+    {
+      "id": "A-examples-explain",
+      "round": "A",
+      "item": "examples-lead-with-point",
+      "source": "parcel Learn example 2",
+      "context": "Lesson: why 501 g costs the same as 500 g. You ran the program with --grams 501.",
+      "code": "if (!Number.isSafeInteger(grams) || grams <= 0) {\n  console.error(\"Provide a positive whole number of grams with --grams.\");\n  process.exitCode = 1;",
+      "passages": {
+        "1": "Find the check that 501 has to pass.",
+        "2": "501 passes: it is a whole number above zero, so the program goes on to price it."
+      },
+      "fixed": "2",
+      "verdict": "both-bad",
+      "note": "it is just a fact, doesn't explain or guide"
+    },
+    {
+      "id": "A-predictions-captured",
+      "round": "A",
+      "item": "predictions-captured (cut)",
+      "source": "parcel Practice step click-unit-line",
+      "context": "Lesson: why 501 g costs the same as 500 g. Practice step 2.",
+      "passages": {
+        "1": "A 1200 g parcel goes express. What should it cost by the rate card? [ $____ ] (Check) Once checked, click the line in postage() that decides how many 500 g units are billed.",
+        "2": "A 1200 g parcel goes express. First work out the price from the rate card, then click the line in postage() that decides how many 500 g units are billed."
+      },
+      "fixed": "1",
+      "verdict": "2",
+      "note": null
+    },
+    {
+      "id": "A-steps-climb",
+      "round": "A",
+      "item": "choices-are-interactive",
+      "source": "parcel Practice step choose-the-fix",
+      "context": "Lesson: why 501 g costs the same as 500 g. Practice step 3, after you found line 4.",
+      "passages": {
+        "1": "Propose a fix without editing the code. Where would you change it, and why not in validation or output? Name the behavior that must stay unchanged, and one test that tells the old rule from the new rule.",
+        "2": "Propose a fix without editing the code. Fill in: (1) Change line __ to ______. (2) Not in validation or output, because ______. (3) Must stay the same: ______. (4) Test: a __ g parcel should cost $__; the old code says $__."
+      },
+      "fixed": "2",
+      "verdict": "both-bad",
+      "note": "idk why, just don't like either"
+    },
+    {
+      "id": "A-answer-keys-answer",
+      "round": "A",
+      "item": "feedback-guides",
+      "source": "checkout bug hunt answer key",
+      "context": "Lesson: Ada's 409. Revealed answer key for a wrong candidate, `loan.returned = True`.",
+      "passages": {
+        "1": "Not the cause. Marking the loan returned is correct: the app keeps returned loans as history. The query that counts active loans has to skip them, and it doesn't.",
+        "2": "Not the cause. Think about what a return is supposed to record, and whether anything in the system expects returned loans to disappear."
+      },
+      "fixed": "1",
+      "verdict": "2",
+      "note": "prefer the learning approach, vs instant right answer hint"
+    },
+    {
+      "id": "A-wrap-up-transfers",
+      "round": "A",
+      "item": "wrap-up-reusable-move",
+      "source": "parcel Wrap up",
+      "context": "Lesson: why 501 g costs the same as 500 g. Wrap up, after Practice.",
+      "passages": {
+        "1": "Fix the first wrong value. Check a weight just over 500 g, and verify that exactly 500 g still costs $4 without express.",
+        "2": "Fix the first wrong value. Check a weight just over 500 g, and verify that exactly 500 g still costs $4 without express. Next time code disagrees with a written rule, find the one line that owns the rule, then test just either side of the boundary."
+      },
+      "fixed": "2",
+      "verdict": "2",
+      "note": "I like the  callout, I almost wish it was an actual callout style with an Asterick/icon below the text"
+    },
+    {
+      "id": "B-story-flow",
+      "round": "B",
+      "item": "story-first",
+      "source": "checkout Learn opening",
+      "context": "Lesson: Ada's 409. This is the start of Learn.",
+      "passages": {
+        "1": "Ada returned all three books she had borrowed. When she tries to borrow another, the app still refuses her, as if she had three out. Her request takes this path: route >> checkout's guard >> the store's list of her loans >> 409.",
+        "2": "Ada returned all three books she had borrowed. When she tries to borrow another, the app still refuses her, as if she had three out. Her request goes to the route, which hands it to checkout. Checkout's guard asks the store how many loans she has, and when the answer is three, the route replies with a 409."
+      },
+      "variants": {
+        "1": "arrow chain",
+        "2": "natural prose"
+      },
+      "verdict": "2",
+      "note": "clear order simply shared"
+    },
+    {
+      "id": "B-explain-and-point",
+      "round": "B",
+      "item": "examples-lead-with-point",
+      "source": "parcel Learn example 2",
+      "context": "Lesson: why 501 g costs the same as 500 g. You ran the program with --grams 501.",
+      "code": "if (!Number.isSafeInteger(grams) || grams <= 0) {\n  console.error(\"Provide a positive whole number of grams with --grams.\");\n  process.exitCode = 1;",
+      "passages": {
+        "1": "Would 501 trip this check? It's a whole number above zero, so no. If the input is fine, where else could the price go wrong?",
+        "2": "501 passes this check: it's a whole number above zero. So the input isn't the problem. Keep following 501 into pricing."
+      },
+      "variants": {
+        "1": "guiding question",
+        "2": "explain and point onward"
+      },
+      "verdict": "2",
+      "note": "focus on the point to start"
+    },
+    {
+      "id": "B-guide-never-strand",
+      "round": "B",
+      "item": "feedback-guides",
+      "source": "checkout bug hunt answer key",
+      "context": "Lesson: Ada's 409. Revealed answer key for a wrong candidate, `loan.returned = True`.",
+      "passages": {
+        "1": "Not the cause. Think about what a return is supposed to record, and whether anything in the system expects returned loans to disappear. ▸ Show answer: marking it returned is correct, because the app keeps returned loans as history. The count of active loans has to skip them.",
+        "2": "Not the cause. Think about what a return is supposed to record, and whether anything in the system expects returned loans to disappear."
+      },
+      "variants": {
+        "1": "question + collapsed answer",
+        "2": "question only"
+      },
+      "verdict": "2",
+      "note": "only issue is th later part, its just a little awkward phrasing from \"system expects...\""
+    },
+    {
+      "id": "B-concept-amount",
+      "round": "B",
+      "item": "concept-keep-discovery",
+      "source": "parcel Learn example 3",
+      "context": "Lesson: why 501 g costs the same as 500 g. The rate card says $4 per started 500 g.",
+      "code": "function postage(grams: number, express: boolean) {\n  const units = Math.floor(grams / 500);\n  return Math.max(1, units) * 4 + (express ? 3 : 0);\n}",
+      "passages": {
+        "1": "Line 4 counts how many 500 g units to charge, and line 5 charges $4 each. `Math.floor` rounds down, so 501 ÷ 500 = 1.002 becomes 1 unit.",
+        "2": "Line 4 counts how many 500 g units to charge, and line 5 charges $4 each. `Math.floor` rounds down, so 501 ÷ 500 = 1.002 becomes 1 unit. The rate card's “started” 500 g rounds up instead: 501 g is 2 units."
+      },
+      "variants": {
+        "1": "floor only",
+        "2": "floor + rate card contrast"
+      },
+      "verdict": "1",
+      "note": "I don't see the point for the last sentence about 2 units"
+    },
+    {
+      "id": "B-syntax-or-trim",
+      "round": "B",
+      "item": "show-only-lines-that-matter",
+      "source": "parcel Learn example 4",
+      "context": "Lesson: why 501 g costs the same as 500 g. You have just seen how postage() works out the price.",
+      "passages": {
+        "1": "(no code shown) Finally, the program prints whatever price `postage()` returned, unchanged.",
+        "2": "(code shown: console.log(`Postage: $${postage(grams, values.express)}`)) This prints what `postage()` returns. The first `$` is a plain dollar sign; `${…}` drops in the value."
+      },
+      "variants": {
+        "1": "trim: no snippet",
+        "2": "show and explain syntax"
+      },
+      "verdict": "1",
+      "note": "focused since the rest doesn't really matter"
+    },
+    {
+      "id": "B-light-prediction",
+      "round": "B",
+      "item": "predictions-captured (cut)",
+      "source": "parcel Practice step click-unit-line",
+      "context": "Lesson: why 501 g costs the same as 500 g. Practice step 2.",
+      "passages": {
+        "1": "A 1200 g parcel goes express. First work out the price from the rate card, then click the line in postage() that decides how many 500 g units are billed.",
+        "2": "A 1200 g parcel goes express. Your guess at the price, by the rate card (optional): [ $____ ] Then click the line in postage() that decides how many 500 g units are billed."
+      },
+      "variants": {
+        "1": "no capture",
+        "2": "optional, non-blocking guess"
+      },
+      "verdict": "1",
+      "note": "easier to follow"
+    },
+    {
+      "id": "B-term-and-role",
+      "round": "B",
+      "item": "terms-with-role",
+      "source": "checkout bug hunt symptom",
+      "context": "Lesson: Ada's 409. Practice, bug hunt symptom.",
+      "passages": {
+        "1": "Ada returned all three books. Her next checkout still gets a 409, the code a web server sends when it refuses a request that conflicts with its data. The app refused her on purpose, so look for the rule that refused her, not a crash.",
+        "2": "Ada returned all three books. Her next checkout still gets a 409, the code a web server sends when it refuses a request that conflicts with its data."
+      },
+      "variants": {
+        "1": "definition + role in the task",
+        "2": "definition only"
+      },
+      "verdict": "1",
+      "note": "streamline the learning so you look for whats a value add to your lesson, and not just anything that can possibly go wrong"
+    },
+    {
+      "id": "B-fix-task-shape",
+      "round": "B",
+      "item": "choices-are-interactive",
+      "source": "parcel Practice step choose-the-fix",
+      "context": "Lesson: why 501 g costs the same as 500 g. Practice, after you found line 4.",
+      "passages": {
+        "1": "Here's how to check a fix for a different rule. If express should cost $5, change only the express part of line 5, then test one express parcel (400 g → $9) and one without ($4). Your turn: where would you change the rounding, what must stay the same, and which weight would you test?",
+        "2": "Step 3: Click the line you would change. Step 4: What must stay the same after your fix? Step 5: Pick a weight where the old and new rules give different prices.",
+        "3": "Where should the fix go? Pick one and see why: [Validation: reject 501] [Line 4: count every started 500 g] [Output: add $4 when grams isn't a multiple of 500]. Then: which weight would prove your fix? ___ g"
+      },
+      "variants": {
+        "1": "worked example, then your turn",
+        "2": "split into three steps",
+        "3": "decision cards, then one check"
+      },
+      "verdict": "3",
+      "note": "interactive is always a plus"
+    },
+    {
+      "id": "A-focus-edge-case",
+      "round": "A",
+      "item": "focus",
+      "source": "parcel Learn example 2 (Check the weight)",
+      "context": "Lesson: why 501 g costs the same as 500 g. Learn, right after the weight-check snippet.",
+      "passages": {
+        "1": "501 passes because it is a positive whole number, so the weight reaches `postage()` unchanged. `Number.isSafeInteger` also rejects numbers above about 9 quadrillion, and `grams <= 0` catches zero and negative weights, so a 0 g parcel exits with an error. Look at `postage()` next.",
+        "2": "501 passes because it is a positive whole number, so the weight reaches `postage()` unchanged. Look there next."
+      },
+      "variants": {
+        "1": "adds edge cases the lesson does not need",
+        "2": "focused"
+      },
+      "fixed": "2",
+      "verdict": "1",
+      "note": ""
+    },
+    {
+      "id": "A-focus-contrast",
+      "round": "A",
+      "item": "focus",
+      "source": "parcel Learn example 3 (Price the parcel)",
+      "context": "Lesson: why 501 g costs the same as 500 g. Learn, explaining line 4.",
+      "passages": {
+        "1": "`Math.floor` rounds down to a whole number, so this line decides how many 500 g units get billed.",
+        "2": "`Math.floor` rounds down to a whole number, so this line decides how many 500 g units get billed. Python's `//` and SQL's `FLOOR()` do the same, while `Math.trunc` differs for negative numbers."
+      },
+      "variants": {
+        "1": "focused",
+        "2": "adds a contrast with other languages"
+      },
+      "fixed": "1",
+      "verdict": "1",
+      "note": "I don't mind the note, but maybe it should just call out \"Other code languages use dif approaches, we are showing X\""
+    },
+    {
+      "id": "A-focus-warning",
+      "round": "A",
+      "item": "focus",
+      "source": "checkout Learn, the store",
+      "context": "Lesson: Ada's 409. Learn, introducing the store.",
+      "passages": {
+        "1": "The store keeps every loan Ada ever made. When she returns a book, her loan stays in the store, marked `returned`. Checkout counts whatever list the store hands back.",
+        "2": "The store keeps every loan Ada ever made. When she returns a book, her loan stays in the store, marked `returned`. Checkout counts whatever list the store hands back. Watch out: this store lives in memory, so a restart loses every loan, and two checkouts at the same moment could both slip past the limit."
+      },
+      "variants": {
+        "1": "focused",
+        "2": "adds warnings about what else could go wrong"
+      },
+      "fixed": "1",
+      "verdict": "1",
+      "note": ""
+    },
+    {
+      "id": "A-focus-on-point",
+      "round": "A",
+      "item": "focus",
+      "source": "checkout Learn, the store",
+      "context": "Lesson: Ada's 409. Learn, introducing the store. This pair checks whether a caveat that serves the point should stay.",
+      "passages": {
+        "1": "When Ada returns a book, her loan stays in the store, marked `returned`. That is on purpose: the app keeps returned loans as borrowing history.",
+        "2": "When Ada returns a book, her loan stays in the store, marked `returned`."
+      },
+      "variants": {
+        "1": "keeps a caveat that serves the point",
+        "2": "minimal"
+      },
+      "fixed": "1",
+      "verdict": "1",
+      "note": "light commentary"
+    }
+  ]
+}

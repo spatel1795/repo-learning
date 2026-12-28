@@ -1,0 +1,70 @@
+{
+  "id": "ada-409",
+  "refs": {
+    "checkout-guards": {
+      "path": "app/services/checkout.py",
+      "lines": [17, 26],
+      "hash": "sha256:9b363ec4b6a7cab7bc31f8b86204cc134af432592c60f772f38f11387bb46126"
+    },
+    "limits": {
+      "path": "app/services/checkout.py",
+      "lines": [9, 10],
+      "hash": "sha256:6ef2f63def839b0d7da8aa34e520e019908b2e82e1ec7337df9d8d784d70a3de"
+    },
+    "return-book": {
+      "path": "app/services/checkout.py",
+      "lines": [40, 49],
+      "hash": "sha256:07c5cd09b50d9af30e02eb0ffb7456d5279593ab7fecdfb55c5abbc502645a5f"
+    },
+    "active-loans": {
+      "path": "app/store/memory.py",
+      "lines": [21, 22],
+      "hash": "sha256:17cdd7bf34013e905ebb712d33cce1a765dbc5ea7f88e74276c6b16bc59fe66e"
+    }
+  },
+  "steps": [
+    {
+      "id": "hunt-the-bug",
+      "prompt": "Ada returned all three of her books yesterday. Today she tries to borrow another and gets a 409. Find the root cause.",
+      "interaction": {
+        "type": "bug-hunt",
+        "data": {
+          "symptom": "POST /loans answers 409 \"Members can have at most 3 books at once\" for a member whose loans are all returned.",
+          "hints": [
+            "Trace what `active_loans(member_id)` returns when every loan has `returned = True`.",
+            "Compare [return_book](ref:return-book) with [active_loans](ref:active-loans): does the query filter on `returned`?"
+          ],
+          "candidates": [
+            {
+              "ref": "checkout-guards",
+              "line": 25,
+              "rootCause": false,
+              "nudge": "What should happen if a member really has three active loans?",
+              "why": "The comparison is right: three active loans should block a fourth. The count it receives is wrong."
+            },
+            {
+              "ref": "limits",
+              "line": 10,
+              "rootCause": false,
+              "nudge": "Would raising the limit still stop a fourth loan for someone holding three books?",
+              "why": "Three is the intended limit. Raising it would hide the bug, not fix it."
+            },
+            {
+              "ref": "return-book",
+              "line": 44,
+              "rootCause": false,
+              "nudge": "Compare the loan before and after this assignment. What would the next reader see?",
+              "why": "Returning a book does mark the loan as returned, so the data is correct."
+            },
+            {
+              "ref": "active-loans",
+              "line": 22,
+              "rootCause": true,
+              "why": "active_loans returns every loan for the member, including returned ones. It should also check `not loan.returned`."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -81,23 +81,30 @@
         "type": "bug-hunt",
         "data": {
           "symptom": "POST /loans answers 409 \"Members can have at most 3 books at once\" for a member whose loans are all returned.",
+          "hints": [
+            "Trace what `active_loans(member_id)` returns when every loan has `returned = True`.",
+            "Compare [return_book](ref:return-book) with [active_loans](ref:active-loans): does the query filter on `returned`?"
+          ],
           "candidates": [
             {
               "ref": "checkout-guards",
               "line": 25,
               "rootCause": false,
+              "nudge": "What should happen if a member really has three active loans?",
               "why": "The comparison is right: three active loans should block a fourth. The count it receives is wrong."
             },
             {
               "ref": "limits",
               "line": 10,
               "rootCause": false,
+              "nudge": "Would raising the limit still stop a fourth loan for someone holding three books?",
               "why": "Three is the intended limit. Raising it would hide the bug, not fix it."
             },
             {
               "ref": "return-book",
               "line": 44,
               "rootCause": false,
+              "nudge": "Compare the loan before and after this assignment. What would the next reader see?",
               "why": "Returning a book does mark the loan as returned, so the data is correct."
             },
             {

@@ -3,6 +3,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 
 // A Ref's hash covers its lines joined with "\n", line endings normalised, no trailing newline.
+// Authors obtain path/lines/hash with `repolearn cite`; never invent or silently refresh hashes.
 export function hashLines(lines) {
   return `sha256:${createHash('sha256').update(lines.join('\n')).digest('hex')}`;
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, cp, writeFile, mkdir, symlink, access } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 import { build, expectedRuntimeAssetPaths } from '../cli/lib/build.js';
 import { check } from '../cli/lib/check.js';
 
@@ -23,7 +24,45 @@ test('fixture build succeeds with expected files', async () => {
   ].sort((a, b) => a.localeCompare(b));
   assert.deepEqual([...result.files].sort((a, b) => a.localeCompare(b)), expected);
   const lesson = await readFile(path.join(out, 'lessons/checkout-flow.html'), 'utf8');
-  assert.match(lesson, /<button type="button" class="ref-link" data-ref="create-loan">create_loan<\/button>/);
+  assert.match(lesson, /<button type="button" class="ref-link" data-ref="create-loan">The route<\/button>/);
+});
+
+test('a cited Learn heading shows only its Source lines with their original numbers', async () => {
+  const courseDir = await mkdtemp(path.join(os.tmpdir(), 'repolearn-inline-'));
+  await cp(FIXTURE_COURSE, courseDir, { recursive: true });
+  await writeFile(path.join(courseDir, 'lessons/checkout-flow.md'), `## Learn
+
+### [Route](ref:error-to-409)
+
+Read [the guard](ref:checkout-guards) for background.
+
+\`\`\`text
+A made-up example
+\`\`\`
+
+## Wrap up
+
+Trace the request.
+`);
+  const out = await mkdtemp(path.join(os.tmpdir(), 'repolearn-inline-out-'));
+  const result = await build(courseDir, { repo: FIXTURE_REPO, out });
+  assert.equal(result.ok, true);
+  const { window } = new JSDOM(await readFile(path.join(out, 'lessons/checkout-flow.html'), 'utf8'));
+  try {
+    const { document } = window;
+    const [excerpt, illustration] = document.querySelectorAll('.stage-learn pre');
+    assert.equal(excerpt.previousElementSibling.textContent, 'Route');
+    assert.deepEqual([...excerpt.querySelectorAll('.line-num')].map(n => n.textContent), ['18', '19']);
+    assert.match(excerpt.textContent, /except CheckoutError as err:/);
+    assert.match(excerpt.textContent, /raise HTTPException\(status_code=409/);
+    assert.doesNotMatch(excerpt.textContent, /return checkout/);
+    assert.equal(illustration.textContent.trim(), 'A made-up example');
+    assert.equal(illustration.querySelector('.line-num'), null);
+    assert.equal(document.querySelector('.stage-learn p [data-ref]').textContent, 'the guard');
+    assert.equal(document.querySelectorAll('.stage-learn pre').length, 2);
+  } finally {
+    window.close();
+  }
 });
 
 test('building twice is byte-identical', async () => {
@@ -60,7 +99,15 @@ Done.
   await writeFile(path.join(courseDir, 'lessons/xss-probe.md'), evil, 'utf8');
   await writeFile(
     path.join(courseDir, 'lessons/xss-probe.json'),
-    JSON.stringify({ id: 'xss-probe', refs: {}, steps: [] }, null, 2) + '\n',
+    JSON.stringify({
+      id: 'xss-probe',
+      refs: {},
+      steps: [{
+        id: 'inspect',
+        prompt: 'Which content was removed?',
+        selfCheck: { expertAnswer: 'Unsafe markup.', checklist: ['Identified unsafe markup'] },
+      }],
+    }),
   );
   const course = JSON.parse(await readFile(path.join(courseDir, 'course.json'), 'utf8'));
   course.parts[0].lessons.push({
@@ -132,4 +179,16 @@ test('a not-yet-existing out dir reached through a symlink into the repo is refu
   const out = path.join(tmp, 'alias', 'site', 'nested');
   await assert.rejects(() => build(FIXTURE_COURSE, { repo, out }), /inside, contain, or equal the repo/);
   await assert.rejects(() => access(path.join(repo, 'site')));
+});
+
+test('offline pages forbid connections and omit directives ignored in meta policies', async () => {
+  const out = await mkdtemp(path.join(os.tmpdir(), 'repolearn-policy-'));
+  const result = await build(FIXTURE_COURSE, { repo: FIXTURE_REPO, out });
+  assert.equal(result.ok, true);
+  for (const file of result.files.filter(name => name.endsWith('.html'))) {
+    const html = await readFile(path.join(out, file), 'utf8');
+    const policy = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/i)?.[1];
+    assert.match(policy, /connect-src 'none'/, file);
+    assert.doesNotMatch(policy, /frame-ancestors/, file);
+  }
 });

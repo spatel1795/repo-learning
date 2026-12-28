@@ -1,5 +1,5 @@
 import { loadCourseFolder, courseLessons, parseLessonMarkdown } from './course-folder.js';
-import { readRef, parseRefLinks } from './refs.js';
+import { readRef } from './refs.js';
 import { validate } from './schemas.js';
 import { gitHead } from './git-head.js';
 import { scanLinesForSecret } from './rules/secrets.js';
@@ -8,12 +8,14 @@ import {
   findBoldTerms,
   findLongSentences,
   glossaryLookup,
+  glossaryUsage,
+  stepMarkdown,
 } from './rules/prose.js';
 import { layerTaughtByRefs, repoPathExists } from './rules/map.js';
 import {
   checkInteractionData,
   checkLineRanges,
-  interactionRefNames,
+  stepRefNames,
 } from './rules/interactions.js';
 
 const ORDER = { block: 0, warn: 1 };
@@ -112,10 +114,8 @@ export async function check(courseDir, { repo }) {
       // Citations can only be judged against a lesson .json that exists and validates.
       const refsKnown = lesson.json !== null && validate('lesson', lesson.json).length === 0;
       const stages = parseLessonMarkdown(lesson.md);
-      if (!stages.learn || !stages.wrapUp) {
-        const file = lesson.mdPath;
-        const missing = [!stages.learn && '## Learn', !stages.wrapUp && '## Wrap up'].filter(Boolean).join(' and ');
-        add('block', 'lesson-structure', file, `Missing ${missing}`, { lesson: lesson.id });
+      if (!stages.wrapUp) {
+        add('block', 'lesson-structure', lesson.mdPath, 'Missing ## Wrap up', { lesson: lesson.id });
       }
       const proseParts = [stages.learn, stages.practice, stages.wrapUp].filter(Boolean);
       for (const text of proseParts) {
@@ -170,8 +170,15 @@ export async function check(courseDir, { repo }) {
     }
 
     const steps = lesson.json.steps ?? [];
+    const shown = new Set([...(lesson.md ? collectMdRefNames(lesson.md) : []), ...steps.flatMap(stepRefNames)]);
+    for (const name of Object.keys(refs)) {
+      if (!shown.has(name)) {
+        add('warn', 'ref-unused', file, `Ref "${name}" is never shown to the learner`, { lesson: lesson.id });
+      }
+    }
+
     if (steps.length === 0) {
-      add('warn', 'no-practice', file, 'Lesson has no practice steps', { lesson: lesson.id });
+      add('block', 'no-practice', file, 'Lesson has no practice steps', { lesson: lesson.id });
     }
 
     const stepIds = new Set();
@@ -190,9 +197,7 @@ export async function check(courseDir, { repo }) {
         });
       }
 
-      for (const { name } of parseRefLinks(step.prompt ?? '')) {
-        checkRefDefined(lesson, name, file, step.id, add);
-      }
+      for (const name of stepRefNames(step)) checkRefDefined(lesson, name, file, step.id, add);
       if (step.prompt) {
         for (const term of findBoldTerms(step.prompt)) {
           if (!glossarySet.has(term.toLowerCase())) {
@@ -207,15 +212,8 @@ export async function check(courseDir, { repo }) {
         }
       }
 
-      if (step.evidence?.kind === 'click-line' && step.evidence.ref) {
-        checkRefDefined(lesson, step.evidence.ref, file, step.id, add);
-      }
-
       if (step.interaction) {
         usedInteractions.add(step.interaction.type);
-        const names = interactionRefNames(step.interaction.type, step.interaction.data);
-        for (const name of names) checkRefDefined(lesson, name, file, step.id, add);
-
         checkInteractionData(step.interaction.type, step.interaction.data, layerIds, refs, (msg) => {
           add('block', 'interaction', file, msg, { lesson: lesson.id, step: step.id });
         });
@@ -253,6 +251,27 @@ export async function check(courseDir, { repo }) {
     }
   }
 
+  const introduced = new Set();
+  const inCourseOrder = [...lessonMeta.keys(), ...[...folder.lessons.keys()].filter((id) => !lessonMeta.has(id))];
+  for (const id of inCourseOrder) {
+    const lesson = folder.lessons.get(id);
+    if (!lesson) continue;
+    const texts = [lesson.md ?? '', ...(lesson.json?.steps ?? []).flatMap(stepMarkdown)];
+    const { introduces, mentions } = glossaryUsage(folder.glossary, texts.join('\n\n'));
+    for (const term of introduces) introduced.add(term);
+    for (const term of mentions) {
+      if (!introduced.has(term)) {
+        add(
+          'warn',
+          'term-unintroduced',
+          lesson.mdPath ?? lesson.jsonPath,
+          `Glossary term "${term}" is used before any lesson introduces it as **${term}**`,
+          { lesson: id },
+        );
+      }
+    }
+  }
+
   if (folder.map?.layers) {
     for (const layer of folder.map.layers) {
       if (!layerTaughtByRefs(layer, allRefPaths)) {
@@ -279,7 +298,7 @@ export async function check(courseDir, { repo }) {
 
 function checkRefDefined(lesson, name, file, step, add) {
   const refs = lesson.json?.refs ?? {};
-  if (!(name in refs)) {
+  if (!Object.hasOwn(refs, name)) {
     add('block', 'ref-undefined', file, `Ref "${name}" is cited but not defined in refs`, {
       lesson: lesson.id,
       ...(step ? { step } : {}),

@@ -1,0 +1,13 @@
+{
+  "terms": [
+    { "term": "Book", "definition": "One copy in the catalogue. `available` is false while it is on loan.", "aliases": ["books"] },
+    { "term": "Member", "definition": "A person allowed to borrow books.", "aliases": ["members"] },
+    { "term": "Loan", "definition": "A record that a member has a book, with a due date. Marked `returned` when the book comes back.", "aliases": ["loans"] },
+    { "term": "Active loan", "definition": "A loan that has not been returned yet. Members may hold at most three.", "aliases": ["active loans"] },
+    { "term": "Route", "definition": "A function that answers one HTTP endpoint. Lives in `app/routes/`.", "aliases": ["routes"] },
+    { "term": "Service", "definition": "Code that enforces the library's rules, with no knowledge of HTTP. Lives in `app/services/`.", "aliases": ["services"] },
+    { "term": "Store", "definition": "Where books, members and loans are kept. Today it is in memory; it lives in `app/store/`." },
+    { "term": "Entrypoint", "definition": "The file that starts the app: `app/main.py`." },
+    { "term": "CheckoutError", "definition": "The exception the service raises when a rule stops a checkout or return. Its message is safe to show the member." }
+  ]
+}

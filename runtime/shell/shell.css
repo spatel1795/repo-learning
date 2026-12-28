@@ -99,6 +99,7 @@ body {
 }
 
 .header-tools {
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
@@ -106,6 +107,7 @@ body {
 }
 
 .tool-group {
+  min-width: 0;
   border: none;
   margin: 0;
   padding: 0;
@@ -131,6 +133,7 @@ body {
   padding: 1rem 1.25rem 3rem;
   max-width: 48rem;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .code-panel {
@@ -160,6 +163,7 @@ body {
 }
 
 .code-panel-head {
+  overflow-wrap: anywhere;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -179,6 +183,96 @@ body {
 .code-line {
   display: flex;
   gap: 0.75rem;
+}
+
+.code-line-marker {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  background: var(--code-bg);
+}
+
+@media (max-width: 959px) {
+  body.code-panel-open .code-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    max-height: none;
+    border: none;
+  }
+}
+
+.lesson-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  margin-bottom: 0.75rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.bug-candidates {
+  list-style: none;
+  padding: 0;
+}
+
+.bug-candidates-field,
+.import-label,
+.import-label input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#code-question {
+  margin: 0.5rem 0.75rem;
+  max-height: 25vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.bug-choice {
+  display: flex;
+  gap: 0.35rem;
+  align-items: baseline;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.bug-inspect {
+  margin-top: 0.35rem;
+}
+
+.bug-help {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.95em;
+}
+
+.bug-hint {
+  margin: 0.5rem 0;
+}
+
+.bug-hint summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.storage-warn {
+  color: var(--bad);
+  font-size: 0.9em;
+  max-width: 28rem;
 }
 
 .line-num {
@@ -243,6 +337,7 @@ a:focus-visible {
 }
 
 .line-btn {
+  overflow-wrap: anywhere;
   display: flex;
   gap: 0.5rem;
   width: 100%;
@@ -283,6 +378,33 @@ a:focus-visible {
   padding: 0.5rem;
   overflow: auto;
   font-size: 0.85em;
+}
+
+.source-example {
+  margin-top: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md :is(h3, h4, h5, h6):has(+ .source-example) {
+  margin-bottom: 0.5rem;
+}
+
+.source-example > code {
+  display: grid;
+  grid-template-columns: minmax(3ch, max-content) minmax(0, 1fr);
+  column-gap: 1ch;
+}
+
+.source-example-line {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+.source-example-line .line-num {
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .pr-diff {
@@ -340,4 +462,7 @@ a:focus-visible {
   margin-left: 0.5rem;
   color: var(--muted);
   font-size: 0.9em;
+}
+.repo-commit code {
+  overflow-wrap: anywhere;
 }

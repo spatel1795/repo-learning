@@ -8,6 +8,12 @@
   "additionalProperties": false,
   "properties": {
     "symptom": { "type": "string", "minLength": 1 },
+    "hints": {
+      "type": "array",
+      "maxItems": 2,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Optional collapsed hints, shown on request in order."
+    },
     "candidates": {
       "type": "array",
       "minItems": 2,
@@ -19,7 +25,8 @@
           "ref": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
           "line": { "type": "integer", "minimum": 1, "description": "A line number in the Source file, inside the Ref's range." },
           "rootCause": { "type": "boolean" },
-          "why": { "type": "string", "minLength": 1 }
+          "nudge": { "type": "string", "minLength": 1, "description": "A brief statement of the misconception a wrong choice shows, without the answer." },
+          "why": { "type": "string", "minLength": 1, "description": "Answer key shown on Reveal: a guiding question for a wrong candidate, the full explanation for the root cause." }
         }
       }
     }
