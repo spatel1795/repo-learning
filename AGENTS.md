@@ -23,20 +23,18 @@ If a skill is unavailable, follow the local rules and disclose any missing verif
 
 ## Pre-PR review
 
-> **Temporary development skills:** Use the 27 [engineering and productivity skills](https://github.com/mattpocock/skills/tree/4cf254eb8ad1036500595515332f8b3030c25cce/skills) in `.agents/skills/<name>/SKILL.md` for development. Before the first public release, remove those 27 directories, `.agents/skills/LICENSE` and this note. Keep `skills/repo-learning/` and the research notes.
->
-> The four writing experiments are inspiration only. Link to them, but write original prompts, examples and teaching materials. Do not vendor them or require them at runtime.
-
 1. Review the full change, including staged, unstaged and new files. For substantial changes, use `code-review` against the agreed base for independent **Spec** and **Standards** reviews. Check working-tree changes separately if the skill only covers commits.
-2. Report **Spec** (requirements, edge cases, scope) separately from **Standards** (project rules, tests, terminology and decisions). Cite the file, impact and smallest fix for each finding. Resolve in-scope blockers before handoff.
+2. Report **Spec** (requirements, edge cases, scope) separately from **Standards** (project rules, `CODING_STANDARDS.md`, tests, terminology and decisions). Cite the file, impact and smallest fix for each finding. Resolve in-scope blockers before handoff.
 3. After the last edit, run `npm run ci`. Exercise changed CLI commands on the sample course, runtime changes in a browser via `file://` with keyboard and pointer, and packaging changes with `npm pack --dry-run`.
-4. Report ready or blocked, check results and anything unverified.
+4. Report ready or blocked, check results and anything unverified. `main` merges only through a PR with required checks green.
 
 ## Agent skills
 
 ### Issue tracker
 
 Issues live in GitHub (`spatel1795/repo-learning`). See `docs/agents/issue-tracker.md`.
+
+**Ending a session with unfinished work:** commit it to a `wip/<issue>` branch and comment its state on the issue.
 
 ### Triage labels
 

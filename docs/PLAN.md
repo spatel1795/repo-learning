@@ -27,3 +27,8 @@ Wire `skills/repo-learning/SKILL.md` and the four agents. Run it on `examples/sa
 - Spaced review queue and lesson warm-up questions.
 - Exploration budget for large repos.
 - First pack.
+
+## Before the first public release
+
+- Remove the 27 vendored [engineering and productivity skills](https://github.com/mattpocock/skills/tree/4cf254eb8ad1036500595515332f8b3030c25cce/skills) in `.agents/skills/` and `.agents/skills/LICENSE`. Keep `skills/repo-learning/` and the research notes.
+- The four writing experiments are inspiration only. Link to them, but write original prompts, examples and teaching materials. Do not vendor them or require them at runtime.
